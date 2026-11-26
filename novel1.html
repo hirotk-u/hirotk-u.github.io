@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>黄昏の霧雨町 - サウンドノベルホラー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;background:#050608;color:#e6e8ec;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;overflow:hidden;touch-action:manipulation}
+#app{width:100%;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:#0a0c10;border-left:1px solid #1c222d;border-right:1px solid #1c222d;position:relative}
+#top-view{width:100%;height:46%;position:relative;background:#07090d;border-bottom:2px solid #262e3d;overflow:hidden;flex-shrink:0}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-family:sans-serif;font-size:12px;z-index:5}
+.badge{background:rgba(10,12,18,.82);border:1px solid #384459;padding:4px 9px;border-radius:4px;color:#cfd8e6}
+.badge.danger{border-color:#9e2a2b;color:#ff8585;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+#bottom-view{width:100%;height:54%;display:flex;flex-direction:column;position:relative;background:linear-gradient(180deg,#0c0f15 0%,#07090c 100%)}
+/* タイトル画面 */
+#title-screen{position:absolute;inset:0;z-index:20;background:radial-gradient(circle at 50% 35%,rgba(28,36,52,.85),rgba(5,6,9,.98));display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
+#title-screen h1{font-size:28px;letter-spacing:.18em;color:#f0f4f8;text-shadow:0 0 18px rgba(180,30,45,.7);margin-bottom:8px}
+#title-screen .sub{font-size:12px;color:#8c9bb0;letter-spacing:.2em;margin-bottom:28px}
+.menu-btn{width:82%;max-width:280px;padding:14px;margin:7px 0;background:rgba(20,25,36,.9);border:1px solid #45546e;color:#eef2f7;font-size:16px;font-family:inherit;letter-spacing:.12em;border-radius:4px;cursor:pointer}
+.menu-btn:active{background:#8b1e24;border-color:#d93842;transform:scale(.98)}
+.menu-btn:disabled{opacity:.4;pointer-events:none}
+/* ノベルパート */
+#novel-box{flex:1;display:flex;flex-direction:column;padding:12px 14px;overflow:hidden}
+#toolbar{display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end}
+.tool-btn{background:#151a24;border:1px solid #323d52;color:#aeb9cc;font-size:11px;padding:4px 9px;border-radius:3px;font-family:sans-serif;cursor:pointer}
+.tool-btn:active{background:#283245}
+#speaker{font-size:13px;color:#d66868;font-weight:bold;min-height:20px;margin-bottom:4px;letter-spacing:.08em}
+#text-area{flex:1;font-size:15.5px;line-height:1.75;color:#e8ecf2;overflow-y:auto;padding-right:4px;white-space:pre-wrap}
+#next-ind{text-align:right;font-size:12px;color:#8fa1bd;height:18px;animation:pulse 1.2s infinite}
+#choices{position:absolute;inset:0;background:rgba(6,8,12,.92);display:none;flex-direction:column;justify-content:center;align-items:center;padding:18px;z-index:10;gap:10px}
+.choice-btn{width:100%;padding:13px 14px;background:#141923;border:1px solid #4a5a75;color:#f2f5fa;font-size:14.5px;font-family:inherit;text-align:left;border-radius:4px;line-height:1.4;cursor:pointer}
+.choice-btn:active{background:#7a1c24;border-color:#e04854}
+/* 探索パートUI */
+#explore-ui{display:none;flex:1;flex-direction:column;justify-content:space-between;padding:10px 14px}
+#explore-msg{background:rgba(16,20,28,.95);border:1px solid #354157;padding:8px 10px;font-size:13.5px;line-height:1.5;min-height:56px;border-radius:4px;color:#dce3ed}
+#pad-area{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 10px;flex:1}
+#dpad{position:relative;width:144px;height:144px}
+.d-btn{position:absolute;width:46px;height:46px;background:#1a2130;border:1px solid #465673;color:#dce4f0;font-size:18px;border-radius:8px;display:flex;justify-content:center;align-items:center;cursor:pointer}
+.d-btn:active,.d-btn.pressed{background:#3a4b6b;border-color:#8aa4d6}
+#btn-up{top:0;left:49px}#btn-down{bottom:0;left:49px}#btn-left{top:49px;left:0}#btn-right{top:49px;right:0}
+#action-btns{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.act-btn{width:116px;height:52px;background:#241820;border:1px solid #8c3b46;color:#ffdce0;font-size:15px;font-family:inherit;border-radius:8px;font-weight:bold;cursor:pointer}
+.act-btn:active{background:#8c2330}
+.act-btn.sub{height:40px;background:#161c26;border-color:#44536e;color:#c5d0e3;font-size:13px;font-weight:normal}
+/* モーダル（ログ・セーブ・アイテム） */
+#modal{position:absolute;inset:0;background:rgba(5,7,10,.96);z-index:30;display:none;flex-direction:column;padding:16px}
+#modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e384a;padding-bottom:8px;margin-bottom:10px}
+#modal-body{flex:1;overflow-y:auto;font-size:13.5px;line-height:1.65;color:#cfd8e6;white-space:pre-wrap}
+.slot-card{border:1px solid #39465e;background:#111620;padding:10px;margin-bottom:8px;border-radius:4px;cursor:pointer}
+.slot-card:active{background:#232d40}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top-view">
+    <canvas id="canvas" width="480" height="360"></canvas>
+    <div id="hud">
+      <div class="badge" id="hud-loc">霧雨町・夕暮れ</div>
+      <div class="badge" id="hud-stat">正気度: 100%</div>
+    </div>
+  </div>
+  <div id="bottom-view">
+    <div id="title-screen">
+      <h1>黄昏の霧雨町</h1>
+      <div class="sub">SOUND NOVEL HORROR</div>
+      <button type="button" class="menu-btn" id="btn-start">はじめから</button>
+      <button type="button" class="menu-btn" id="btn-load-title">つづきから</button>
+      <button type="button" class="menu-btn" id="btn-sound-toggle">音響: ON</button>
+      <div style="margin-top:16px;font-size:11px;color:#6f7e96">※画面タップで進行／探索は十字パッド操作</div>
+    </div>
+
+    <div id="novel-box">
+      <div id="toolbar">
+        <button type="button" class="tool-btn" id="btn-log">履歴</button>
+        <button type="button" class="tool-btn" id="btn-item">所持品</button>
+        <button type="button" class="tool-btn" id="btn-save">記録</button>
+        <button type="button" class="tool-btn" id="btn-title">表題</button>
+      </div>
+      <div id="speaker"></div>
+      <div id="text-area"></div>
+      <div id="next-ind">▼ タップで進む</div>
+      <div id="choices"></div>
+    </div>
+
+    <div id="explore-ui">
+      <div id="explore-msg">周囲を探索しよう。光る場所を「調べる」ボタンで確認できる。</div>
+      <div id="pad-area">
+        <div id="dpad">
+          <div class="d-btn" id="btn-up">▲</div>
+          <div class="d-btn" id="btn-down">▼</div>
+          <div class="d-btn" id="btn-left">◀</div>
+          <div class="d-btn" id="btn-right">▶</div>
+        </div>
+        <div id="action-btns">
+          <button type="button" class="act-btn" id="btn-act">調べる</button>
+          <button type="button" class="act-btn sub" id="btn-exp-item">所持品・状態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal">
+    <div id="modal-head">
+      <strong id="modal-title">履歴</strong>
+      <button type="button" class="tool-btn" id="btn-modal-close">閉じる</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // 安全なストレージラッパー
+  var memStore = {};
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return memStore[k]||null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ memStore[k]=v; } }
+
+  // Web Audio API サウンドエンジン
+  var audioCtx = null, soundOn = true, droneOsc = null;
+  function initAudio(){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) audioCtx = new AC();
+      }
+      if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  function playTone(freq, dur, type, vol){
+    if(!soundOn) return;
+    initAudio();
+    if(!audioCtx) return;
+    try{
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+  function playSE(kind){
+    if(kind==='tap') playTone(520, 0.06, 'triangle', 0.04);
+    else if(kind==='item') { playTone(660,0.12,'sine',0.08); setTimeout(function(){playTone(880,0.2,'sine',0.08);},100); }
+    else if(kind==='horror'){ playTone(75,0.9,'sawtooth',0.16); setTimeout(function(){playTone(62,1.1,'square',0.12);},120); }
+    else if(kind==='chime'){
+      var notes=[392,440,349,261];
+      notes.forEach(function(n,i){ setTimeout(function(){ playTone(n,0.65,'sine',0.07); }, i*520); });
+    }
+  }
+  function startDrone(){
+    if(!soundOn) return;
+    initAudio();
+    if(!audioCtx || droneOsc) return;
+    try{
+      droneOsc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      droneOsc.type = 'sawtooth';
+      droneOsc.frequency.value = 46;
+      g.gain.value = 0.02;
+      var f = audioCtx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 140;
+      droneOsc.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      droneOsc.start();
+    }catch(e){}
+  }
+
+  // ゲーム状態
+  var state = {
+    scene: 'ch1_start',
+    idx: 0,
+    sanity: 100,
+    truth: 0,
+    items: [],
+    flags: {},
+    logs: [],
+    mode: 'title' // title, novel, explore
+  };
+
+  // 全5章シナリオデータ（探索パート連動・マルチエンディング4種）
+  var SCENES = {
+    ch1_start: {
+      loc: '第一章：帰らないチャイム', bg: 'dusk_town',
+      lines: [
+        ['', '午後五時過ぎ。霧雨町の空が錆びた鉄のように赤黒く染まっていた。'],
+        ['', 'いつもなら商店街のスピーカーから『夕焼け小焼け』が流れる時間だ。だが今日、流れてきたのは途中でテープが伸びきったような、不気味に歪んだ旋律だった。'],
+        ['主人公（蓮）', '「……なんだ、今の音。放送設備の故障か？」'],
+        ['', 'ポケットのスマートフォンが震える。幼馴染の『美咲』からのメッセージだ。'],
+        ['美咲（メッセージ）', '『助けて。霧雨公園の時計台の下にいる。誰かがずっと後ろからついてくるの。霧が濃くて帰れない』'],
+        ['主人公（蓮）', '「美咲……！？ こんな時間に公園で何をしてるんだ」'],
+        ['', '外を見ると、さっきまでなかった乳白色の濃い霧が路地を飲み込み始めていた。町から人の気配がふっと消えている。'],
+        ['', 'どう行動するべきか？', [
+          { text: 'すぐに懐中電灯を持って霧雨公園へ向かう', next: 'ch1_park_intro', truth: 1 },
+          { text: '念のため近くの交番へ寄ってから公園へ向かう', next: 'ch1_koban', sanity: -5 }
+        ]]
+      ]
+    },
+    ch1_koban: {
+      loc: '第一章：無人の交番', bg: 'fog_street',
+      lines: [
+        ['', '商店街の角にある交番へ駆け込んだが、中はもぬけの殻だった。'],
+        ['', '机の上の無線機からは、砂嵐の音に混じって「……カエ……シテ……」という低い唸り声だけが漏れている。'],
+        ['主人公（蓮）', '「警察官までいないのか……。急いで公園へ行こう」'],
+        ['', '背筋に冷たい汗が伝うのを感じながら、俺は霧雨公園へ走った。', 'EXPLORE:park']
+      ]
+    },
+    ch1_park_intro: {
+      loc: '第一章：霧雨公園の入り口', bg: 'fog_park',
+      lines: [
+        ['', '懐中電灯を握りしめ、霧雨公園に足を踏み入れた。'],
+        ['', '街灯はほとんど消え、白い霧が視界を奪う。奥の時計台へ向かう鉄扉には、太い鎖と南京錠がかけられていた。'],
+        ['主人公（蓮）', '「鍵がかかってる……！ 公園のどこかに管理用の鍵か、美咲の手がかりがあるはずだ」'],
+        ['', '木々の向こうで、背の高い「黒い影」がゆっくりと徘徊しているのが見えた。見つからないよう気をつけながら公園内を探索しよう。', 'EXPLORE:park']
+      ]
+    },
+    ch2_after_park: {
+      loc: '第二章：時計台の落とし物', bg: 'fog_park',
+      lines: [
+        ['', '錆びた鍵で鉄扉を開け、時計台の下へ駆け寄った。だが、そこに美咲の姿はなかった。'],
+        ['', 'ベンチの上に、画面がひび割れた美咲のスマートフォンと、古い生徒手帳の切れ端が落ちている。'],
+        ['主人公（蓮）', '「美咲のスマホだ……。着信履歴に『霧雨商店街・古い薬局』の番号が残っている」'],
+        ['', 'スマホの画面が突然点灯し、ノイズ混じりの音声が再生された。'],
+        ['謎の声', '『……三人目が来た……。あと二人……霧の向こうへ連れて行く……』'],
+        ['主人公（蓮）', '「誰だ！？ 美咲はどこだ！」'],
+        ['', '通話が切れると同時に、時計台の針が逆回転を始め、甲高い金属音を立てて止まった。'],
+        ['', '美咲は商店街の古い薬局へ向かったのかもしれない。どうする？', [
+          { text: '落ちていた生徒手帳の切れ端を詳しく調べる', next: 'ch2_note', truth: 1 },
+          { text: '一刻も早く商店街へ向かう', next: 'ch2_shop_intro' }
+        ]]
+      ]
+    },
+    ch2_note: {
+      loc: '第二章：古い記録の断片', bg: 'fog_park',
+      lines: [
+        ['', '切れ端には二十年前の日付と、こう記されていた。『霧雨町の霧は、町の記憶を喰らう境界。チャイムが歪む夜、旧校舎の地下室が開く』'],
+        ['主人公（蓮）', '「二十年前にも同じ現象が起きていたのか……？」'],
+        ['', '手掛かりをポケットにしまい、俺は商店街へと急いだ。', 'EXPLORE:shop']
+      ]
+    },
+    ch2_shop_intro: {
+      loc: '第二章：閉ざされた商店街', bg: 'fog_street',
+      lines: [
+        ['', 'シャッターが下りた商店街は不気味なほど静まり返っていた。'],
+        ['', '目当ての古い薬局のシャッターは半分だけ開いているが、奥へ進む裏口のドアには暗証番号式の電子錠がついている。'],
+        ['主人公（蓮）', '「商店街のどこかに暗証番号のヒントや、美咲の痕跡があるはずだ。影に見つからないよう探そう」', 'EXPLORE:shop']
+      ]
+    },
+    ch3_after_shop: {
+      loc: '第三章：薬局の奥の真実', bg: 'dark_room',
+      lines: [
+        ['', '暗証番号『0419』を入力すると、重い鉄扉がゆっくりと開いた。'],
+        ['', '薬局の奥の部屋には、無数の古い新聞記事と、美咲のカーディガンが落ちていた。'],
+        ['主人公（蓮）', '「美咲の服だ……！ まだ温かい。さっきまでここにいたんだ」'],
+        ['', '机の上の新聞記事には『二十年前、霧雨中学の旧校舎で集団失踪事件発生』という見出しが躍っている。'],
+        ['', '壁に貼られた地図には、旧校舎の地下室に赤い丸印がつけられていた。'],
+        ['美咲の声（遠くから）', '『……蓮……来ないで……旧校舎に……引きずり込まれる……！』'],
+        ['', '窓の外、旧校舎の方角から不気味な赤い光が立ち昇っている。迷っている時間はない。', [
+          { text: '机の上の「お守り（古い鈴）」を手に取って旧校舎へ走る', next: 'ch3_bell', truth: 1 },
+          { text: 'そのまま全力で旧校舎へ駆け出す', next: 'ch4_school_intro', sanity: -10 }
+        ]]
+      ]
+    },
+    ch3_bell: {
+      loc: '第三章：退魔の鈴', bg: 'dark_room',
+      lines: [
+        ['', '机の隅にあった古びた銅の鈴を手に取ると、澄んだ音色が響き、まとわりついていた霧が一瞬だけ晴れた。'],
+        ['主人公（蓮）', '「この鈴……霧を払う力があるのかもしれない」'],
+        ['', '鈴を握りしめ、俺は深夜の旧校舎へと向かった。', 'EXPLORE:school']
+      ]
+    },
+    ch4_school_intro: {
+      loc: '第四章：深夜の旧校舎', bg: 'school_hall',
+      lines: [
+        ['', '立ち入り禁止のロープが切れた旧校舎の廊下は、腐った木材と湿った土の匂いが充満している。'],
+        ['', '地下室へ続く階段の前には分厚い鉄格子が下りており、職員室と理科室にそれぞれ解除スイッチがあるようだ。'],
+        ['主人公（蓮）', '「この校舎には、今までで一番濃い悪意が渦巻いている……。慎重にスイッチを探そう」', 'EXPLORE:school']
+      ]
+    },
+    ch5_climax: {
+      loc: '終章：霧の境界線', bg: 'abyss',
+      lines: [
+        ['', '二つのスイッチを解除し、地下室の扉を押し開けた。'],
+        ['', 'そこには黒い霧に包まれた祭壇があり、中央で美咲が意識を失って倒れていた。その背後から、無数の腕を持つ巨大な影が這い出してくる。'],
+        ['霧の怪異', '『……キオクヲ……ヨコセ……ヒトリデハ……サビシイ……』'],
+        ['主人公（蓮）', '「美咲を離せ！！」'],
+        ['', '怪異が黒い奔流となって襲いかかってくる。最後の選択だ――！', [
+          { text: '手に入れた手がかりと鈴の力で怪異の核を打ち砕く', next: 'ROUTE_CHECK_TRUE' },
+          { text: '美咲を抱えて全力で地上へ逃げ出す', next: 'ROUTE_CHECK_NORMAL' },
+          { text: '自分が身代わりになって美咲だけを逃がす', next: 'end_sacrifice' }
+        ]]
+      ]
+    },
+    end_true: {
+      loc: '結末壱：朝焼けのチャイム【真エンディング】', bg: 'dawn',
+      lines: [
+        ['', 'すべての手がかりから導き出した真実と、古い鈴の澄んだ音色が地下室に響き渡った。'],
+        ['', '黒い霧は悲鳴のような風切り音とともに霧散し、二十年間閉じ込められていた人々の魂が淡い光となって空へ昇っていく。'],
+        ['美咲', '「……んっ……蓮？ どうしてここに……」'],
+        ['主人公（蓮）', '「よかった……本当に無事でよかったよ、美咲」'],
+        ['', '二人が旧校舎の外へ出ると、東の空から眩しい朝日が差し込んでいた。町のスピーカーからは、いつもの穏やかなチャイムが優しく響いていた。'],
+        ['', '【TRUE END - 霧は晴れ、日常が戻る】\nプレイありがとうございました！', 'END']
+      ]
+    },
+    end_normal: {
+      loc: '結末弐：残された霧【生還エンディング】', bg: 'fog_street',
+      lines: [
+        ['', '俺は意識のない美咲を背負い、背後から迫る無数の影を振り切って旧校舎を飛び出した。'],
+        ['', '公園の出口を抜けた瞬間、フッと霧が薄れ、見慣れた街灯の明かりが戻ってきた。'],
+        ['美咲', '「蓮……助けてくれたんだね。ありがとう……」'],
+        ['', '二人は無事に生還した。しかし、今も夕方五時になると、町のどこかで少しだけ歪んだチャイムの音が聞こえる気がする――。'],
+        ['', '【NORMAL END - 生還、そして残響】\n（※手がかりをすべて集めると真エンディングへ到達できます）', 'END']
+      ]
+    },
+    end_sacrifice: {
+      loc: '結末参：霧の住人【身代わりエンディング】', bg: 'abyss',
+      lines: [
+        ['', '俺は怪異の腕を掴み、美咲を階段の上へと突き飛ばした。'],
+        ['美咲', '「いやっ、蓮！ 一緒に帰ろうよ、蓮――！！」'],
+        ['', '重い鉄扉が閉ざされ、美咲の叫び声が遠ざかっていく。冷たい霧が俺の体を優しく包み込み、記憶が少しずつ白く溶けていく。'],
+        ['', '明日もまた、夕方五時のチャイムが鳴る。新しい迷い人がこの町に来るのを、俺はずっと待っている……。'],
+        ['', '【BAD END A - 新たな境界の番人】', 'END']
+      ]
+    },
+    end_bad: {
+      loc: '結末四：霧に飲まれて【バッドエンディング】', bg: 'abyss',
+      lines: [
+        ['', '怪異の核を砕こうとしたが、力が足りず黒い霧に飲み込まれてしまった。'],
+        ['', '視界が暗転し、冷たい無数の手が全身を引きずり込んでいく。自分の名前すら思い出せない。'],
+        ['', '霧雨町の霧は、今日もまた二人分の記憶を飲み込んで静かに佇んでいる……。'],
+        ['', '【BAD END B - 霧の底へ】\n（※正気度を保ち、手がかりを集めて再挑戦しよう）', 'END']
+      ]
+    }
+  };
+
+  // 探索マップデータ（0:床, 1:壁, 2:隠れ場所(茂み/ロッカー), 3:調査ポイント, 9:出口）
+  var MAPS = {
+    park: {
+      name: '霧雨公園（探索）',
+      nextScene: 'ch2_after_park',
+      reqFlag: 'park_key',
+      w: 12, h: 10,
+      px: 1, py: 8,
+      ex: 9, ey: 2,
+      grid: [
+        [1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,3,0,0,1,0,0,0,0,0,3,1],
+        [1,0,2,0,1,0,2,0,1,0,0,1],
+        [1,0,0,0,0,0,0,0,1,0,9,1],
+        [1,1,0,1,1,0,1,0,1,1,0,1],
+        [1,0,0,0,0,0,1,0,0,0,0,1],
+        [1,0,2,0,1,0,0,0,2,0,0,1],
+        [1,0,0,0,1,0,1,1,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,3,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1]
+      ],
+      spots: {
+        '1,1': { msg: 'ベンチの下に管理人のメモがある。『予備の鍵は南東の植え込みに落としたかもしれない』', flag: 'park_hint' },
+        '10,1': { msg: '古い水飲み場だ。水は枯れており、底に干からびた落ち葉が溜まっている。' },
+        '10,8': { msg: '植え込みの奥で何かが光っている……『時計台の錆びた鍵』を手に入れた！北東の鉄扉へ向かおう。', flag: 'park_key', item: '時計台の錆びた鍵' },
+        '10,3': { gate: true, lockMsg: '時計台へ続く鉄扉だ。太い鎖と南京錠がかかっている。', openMsg: '錆びた鍵で鉄扉を開けた！時計台へ向かう。' }
+      }
+    },
+    shop: {
+      name: '霧雨商店街（探索）',
+      nextScene: 'ch3_after_shop',
+      reqFlag: 'shop_code',
+      w: 12, h: 10,
+      px: 1, py: 5,
+      ex: 9, ey: 4,
+      grid: [
+        [1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,3,0,0,0,1,0,0,0,0,3,1],
+        [1,0,2,1,0,1,0,2,1,0,0,1],
+        [1,0,0,1,0,0,0,0,1,0,0,1],
+        [1,0,0,0,0,1,1,0,0,0,9,1],
+        [1,0,0,1,0,0,0,0,1,0,0,1],
+        [1,0,2,1,0,1,0,2,1,0,0,1],
+        [1,3,0,0,0,1,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1]
+      ],
+      spots: {
+        '1,1': { msg: '古本屋の張り紙だ。『創業記念日：四月十九日』と書かれている。' },
+        '1,7': { msg: '公衆電話の受話器が外れている。中からメモが出てきた。『薬局の裏口コードは創業日の4桁』――暗証番号【0419】を知った！', flag: 'shop_code', item: '薬局の暗証番号(0419)' },
+        '10,1': { msg: '割れたショーウィンドウに自分の姿が映っている……一瞬、背後に誰かが立っていた気がした。', sanity: -5 },
+        '10,4': { gate: true, lockMsg: '薬局の裏口だ。4桁の電子ロックがかかっている。', openMsg: '暗証番号『0419』を入力し、裏口のロックを解除した！' }
+      }
+    },
+    school: {
+      name: '深夜の旧校舎（探索）',
+      nextScene: 'ch5_climax',
+      reqFlag: 'sw_both',
+      w: 12, h: 10,
+      px: 1, py: 5,
+      ex: 9, ey: 5,
+      grid: [
+        [1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,3,0,0,1,0,0,0,1,0,3,1],
+        [1,0,2,0,1,0,2,0,1,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,1],
+        [1,1,0,1,1,0,1,1,0,1,0,1],
+        [1,0,0,0,0,0,0,0,0,0,9,1],
+        [1,1,0,1,1,0,1,1,0,1,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,2,0,1,0,2,0,1,0,3,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1]
+      ],
+      spots: {
+        '1,1': { msg: '職員室の配電盤だ！赤いレバーを倒した。（解除スイッチ 1/2 作動）', flag: 'sw1' },
+        '10,1': { msg: '理科室の人体模型がこちらを見ている……足元に『古い日記の鍵』が落ちていた！', item: '古い日記の鍵', truth: 1 },
+        '10,8': { msg: '放送室の制御盤だ！緑のレバーを倒した。（解除スイッチ 2/2 作動）', flag: 'sw2' },
+        '10,5': { gate: true, lockMsg: '地下室へ続く鉄格子だ。2つの解除スイッチを作動させる必要がある。', openMsg: '2つのスイッチが解除され、地下室への鉄格子が開いた！' }
+      }
+    }
+  };
+
+  // DOM要素取得
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var titleScreen = document.getElementById('title-screen');
+  var novelBox = document.getElementById('novel-box');
+  var exploreUI = document.getElementById('explore-ui');
+  var speakerEl = document.getElementById('speaker');
+  var textEl = document.getElementById('text-area');
+  var choicesEl = document.getElementById('choices');
+  var nextInd = document.getElementById('next-ind');
+  var hudLoc = document.getElementById('hud-loc');
+  var hudStat = document.getElementById('hud-stat');
+  var expMsg = document.getElementById('explore-msg');
+  var modal = document.getElementById('modal');
+  var modalTitle = document.getElementById('modal-title');
+  var modalBody = document.getElementById('modal-body');
+
+  // タイプライター制御
+  var fullText = '', charIdx = 0, typingTimer = null;
+  function showLine(sp, txt){
+    speakerEl.textContent = sp;
+    fullText = txt;
+    charIdx = 0;
+    textEl.textContent = '';
+    if(typingTimer) clearInterval(typingTimer);
+    typingTimer = setInterval(function(){
+      charIdx++;
+      textEl.textContent = fullText.slice(0, charIdx);
+      if(charIdx >= fullText.length){
+        clearInterval(typingTimer);
+        typingTimer = null;
+      }
+    }, 22);
+    state.logs.push((sp ? sp + '：' : '') + txt);
+    if(state.logs.length > 80) state.logs.shift();
+  }
+
+  function updateHUD(){
+    var sc = SCENES[state.scene];
+    if(state.mode === 'explore' && curMap){
+      hudLoc.textContent = curMap.name;
+    } else if(sc){
+      hudLoc.textContent = sc.loc;
+    }
+    hudStat.textContent = '正気度: ' + Math.max(0, state.sanity) + '%';
+    if(state.sanity <= 40) hudStat.classList.add('danger');
+    else hudStat.classList.remove('danger');
+  }
+
+  // ノベル進行
+  function renderNovel(){
+    state.mode = 'novel';
+    titleScreen.style.display = 'none';
+    exploreUI.style.display = 'none';
+    novelBox.style.display = 'flex';
+    choicesEl.style.display = 'none';
+
+    var sc = SCENES[state.scene];
+    if(!sc) return;
+    updateHUD();
+    drawNovelBG(sc.bg);
+
+    var line = sc.lines[state.idx];
+    if(!line) return;
+
+    var sp = line[0], txt = line[1], extra = line[2];
+    showLine(sp, txt);
+
+    if(Array.isArray(extra)){
+      nextInd.style.visibility = 'hidden';
+      choicesEl.innerHTML = '';
+      extra.forEach(function(ch){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice-btn';
+        b.textContent = '▸ ' + ch.text;
+        b.onclick = function(e){
+          e.stopPropagation();
+          playSE('tap');
+          if(ch.sanity) state.sanity += ch.sanity;
+          if(ch.truth) state.truth += ch.truth;
+          goScene(ch.next);
+        };
+        choicesEl.appendChild(b);
+      });
+      setTimeout(function(){ choicesEl.style.display = 'flex'; }, 350);
+    } else {
+      nextInd.style.visibility = 'visible';
+    }
+  }
+
+  function goScene(id){
+    if(id === 'ROUTE_CHECK_TRUE'){
+      if(state.truth >= 2 && state.sanity >= 40) id = 'end_true';
+      else id = 'end_bad';
+    } else if(id === 'ROUTE_CHECK_NORMAL'){
+      id = 'end_normal';
+    }
+    state.scene = id;
+    state.idx = 0;
+    if(id === 'ch1_start') playSE('chime');
+    if(id === 'end_bad' || id === 'end_sacrifice') playSE('horror');
+    renderNovel();
+  }
+
+  function advanceNovel(){
+    if(state.mode !== 'novel') return;
+    if(choicesEl.style.display === 'flex') return;
+    if(typingTimer){
+      clearInterval(typingTimer);
+      typingTimer = null;
+      textEl.textContent = fullText;
+      return;
+    }
+    var sc = SCENES[state.scene];
+    var line = sc.lines[state.idx];
+    var extra = line ? line[2] : null;
+
+    if(typeof extra === 'string'){
+      if(extra.indexOf('EXPLORE:') === 0){
+        startExplore(extra.split(':')[1]);
+        return;
+      } else if(extra === 'END'){
+        titleScreen.style.display = 'flex';
+        state.mode = 'title';
+        return;
+      }
+    }
+    playSE('tap');
+    state.idx++;
+    if(state.idx < sc.lines.length){
+      renderNovel();
+    }
+  }
+
+  // 探索パートエンジン
+  var curMap = null, player = {x:1,y:1,dir:0,hidden:false}, enemy = {x:5,y:5,alert:0}, expLoop = null, tick = 0;
+
+  function startExplore(mapId){
+    var m = MAPS[mapId];
+    curMap = JSON.parse(JSON.stringify(m));
+    curMap.id = mapId;
+    player = { x: m.px, y: m.py, dir: 0, hidden: false };
+    enemy = { x: m.ex, y: m.ey, alert: 0 };
+    state.mode = 'explore';
+    novelBox.style.display = 'none';
+    exploreUI.style.display = 'flex';
+    expMsg.textContent = '十字パッドで移動。「調べる」で光る場所を確認。緑の茂み/ロッカーに入ると影から隠れられる。';
+    updateHUD();
+    if(expLoop) clearInterval(expLoop);
+    expLoop = setInterval(updateExplore, 260);
+    drawExplore();
+  }
+
+  function movePlayer(dx, dy){
+    if(state.mode !== 'explore' || !curMap) return;
+    var nx = player.x + dx, ny = player.y + dy;
+    if(nx < 0 || ny < 0 || nx >= curMap.w || ny >= curMap.h) return;
+    var tile = curMap.grid[ny][nx];
+    if(tile === 1) return;
+    player.x = nx; player.y = ny;
+    player.hidden = (tile === 2);
+    if(player.hidden) expMsg.textContent = '【潜伏中】物陰に身を隠している。影に見つかりにくい。';
+    playSE('tap');
+    drawExplore();
+  }
+
+  function inspectTile(){
+    if(state.mode !== 'explore' || !curMap) return;
+    var dirs = [[0,0],[0,-1],[0,1],[-1,0],[1,0]];
+    for(var i=0;i<dirs.length;i++){
+      var tx = player.x + dirs[i][0], ty = player.y + dirs[i][1];
+      var key = tx + ',' + ty;
+      var sp = curMap.spots[key];
+      if(sp){
+        if(sp.gate){
+          var unlocked = (curMap.reqFlag === 'sw_both') ? (state.flags.sw1 && state.flags.sw2) : state.flags[curMap.reqFlag];
+          if(unlocked){
+            playSE('item');
+            expMsg.textContent = sp.openMsg;
+            clearInterval(expLoop); expLoop = null;
+            setTimeout(function(){ goScene(curMap.nextScene); }, 900);
+          } else {
+            playSE('tap');
+            expMsg.textContent = sp.lockMsg;
+          }
+          return;
+        }
+        if(sp.flag) state.flags[sp.flag] = true;
+        if(sp.item && state.items.indexOf(sp.item) === -1){
+          state.items.push(sp.item);
+          playSE('item');
+        } else {
+          playSE('tap');
+        }
+        if(sp.truth && !sp.done){ state.truth += sp.truth; sp.done = true; }
+        if(sp.sanity && !sp.done){ state.sanity += sp.sanity; sp.done = true; updateHUD(); }
+        expMsg.textContent = sp.msg;
+        return;
+      }
+    }
+    expMsg.textContent = '特に目ぼしいものは見当たらない。';
+  }
+
+  function updateExplore(){
+    if(state.mode !== 'explore' || !curMap) return;
+    tick++;
+    // 影のAI（2ステップに1回移動）
+    if(tick % 2 === 0){
+      var dist = Math.abs(enemy.x - player.x) + Math.abs(enemy.y - player.y);
+      var chase = (!player.hidden && dist <= 4);
+      var best = {x: enemy.x, y: enemy.y, d: 999};
+      var moves = [[0,-1],[0,1],[-1,0],[1,0]];
+      if(chase){
+        moves.forEach(function(mv){
+          var nx = enemy.x + mv[0], ny = enemy.y + mv[1];
+          if(curMap.grid[ny] && curMap.grid[ny][nx] !== 1){
+            var d = Math.abs(nx - player.x) + Math.abs(ny - player.y);
+            if(d < best.d) best = {x:nx, y:ny, d:d};
+          }
+        });
+        enemy.x = best.x; enemy.y = best.y;
+        expMsg.textContent = '【警告】黒い影がこちらに気づいて迫ってくる！物陰（緑）へ逃げろ！';
+      } else {
+        var r = moves[Math.floor(Math.random()*4)];
+        var rx = enemy.x + r[0], ry = enemy.y + r[1];
+        if(curMap.grid[ry] && curMap.grid[ry][rx] !== 1){
+          enemy.x = rx; enemy.y = ry;
+        }
+      }
+    }
+    // 接触判定
+    if(enemy.x === player.x && enemy.y === player.y && !player.hidden){
+      playSE('horror');
+      state.sanity -= 25;
+      updateHUD();
+      player.x = curMap.px; player.y = curMap.py;
+      expMsg.textContent = '影に接触してしまった！冷たい恐怖が体を貫く（正気度 -25）';
+      if(state.sanity <= 0){
+        clearInterval(expLoop); expLoop = null;
+        goScene('end_bad');
+        return;
+      }
+    }
+    drawExplore();
+  }
+
+  // 描画エンジン（ノベル背景・ホラー演出）
+  function drawNovelBG(type){
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    var grad = ctx.createLinearGradient(0,0,0,h);
+    if(type === 'dusk_town'){
+      grad.addColorStop(0,'#2b0d14'); grad.addColorStop(0.6,'#5c1d24'); grad.addColorStop(1,'#090a0f');
+    } else if(type === 'dawn'){
+      grad.addColorStop(0,'#3b5978'); grad.addColorStop(0.6,'#d99b66'); grad.addColorStop(1,'#1c2530');
+    } else if(type === 'abyss'){
+      grad.addColorStop(0,'#1a0508'); grad.addColorStop(1,'#020203');
+    } else {
+      grad.addColorStop(0,'#0e1520'); grad.addColorStop(1,'#05070a');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,w,h);
+
+    // シルエット演出
+    ctx.fillStyle = 'rgba(5,7,11,0.85)';
+    if(type === 'dusk_town' || type === 'fog_street'){
+      for(var i=0;i<8;i++){
+        var bh = 90 + (i*37)%110;
+        ctx.fillRect(i*65 - 10, h - bh, 58, bh);
+      }
+    } else if(type === 'fog_park'){
+      ctx.fillRect(210, 70, 60, 220); // 時計台
+      ctx.beginPath(); ctx.arc(240, 115, 20, 0, Math.PI*2); ctx.fillStyle='#b8c4d4'; ctx.fill();
+    } else if(type === 'school_hall'){
+      ctx.strokeStyle = '#253142'; ctx.lineWidth = 3;
+      ctx.strokeRect(80, 40, 320, 260);
+      ctx.strokeRect(150, 80, 180, 180);
+    }
+    // 霧レイヤー
+    if(type !== 'dawn'){
+      ctx.fillStyle = 'rgba(180, 195, 215, 0.08)';
+      for(var j=0;j<5;j++){
+        ctx.beginPath();
+        ctx.arc(80 + j*85, 240 + (j%2)*30, 90, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 描画エンジン（2D見下ろし探索マップ＋懐中電灯視界）
+  function drawExplore(){
+    if(!curMap) return;
+    var w = canvas.width, h = canvas.height;
+    var tw = Math.floor(w / curMap.w), th = Math.floor(h / curMap.h);
+    ctx.fillStyle = '#05070a';
+    ctx.fillRect(0,0,w,h);
+
+    for(var y=0;y<curMap.h;y++){
+      for(var x=0;x<curMap.w;x++){
+        var t = curMap.grid[y][x];
+        var px = x*tw, py = y*th;
+        if(t === 1){
+          ctx.fillStyle = '#18202c';
+          ctx.fillRect(px,py,tw-1,th-1);
+        } else {
+          ctx.fillStyle = '#0c1017';
+          ctx.fillRect(px,py,tw-1,th-1);
+          if(t === 2){
+            ctx.fillStyle = '#163828';
+            ctx.fillRect(px+4,py+4,tw-9,th-9);
+          } else if(t === 3 || t === 9){
+            ctx.fillStyle = (t === 9) ? '#a8323e' : '#e0b84c';
+            ctx.beginPath();
+            ctx.arc(px+tw/2, py+th/2, 6, 0, Math.PI*2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    // プレイヤー描画
+    ctx.fillStyle = player.hidden ? 'rgba(100,180,255,0.45)' : '#66b3ff';
+    ctx.beginPath();
+    ctx.arc(player.x*tw + tw/2, player.y*th + th/2, 9, 0, Math.PI*2);
+    ctx.fill();
+
+    // 影（怪異）描画
+    ctx.fillStyle = '#cc1f2e';
+    ctx.beginPath();
+    ctx.arc(enemy.x*tw + tw/2, enemy.y*th + th/2, 11, 0, Math.PI*2);
+    ctx.fill();
+
+    // 懐中電灯の暗闇マスク
+    var cx = player.x*tw + tw/2, cy = player.y*th + th/2;
+    var rg = ctx.createRadialGradient(cx, cy, 28, cx, cy, 135);
+    rg.addColorStop(0, 'rgba(0,0,0,0)');
+    rg.addColorStop(0.7, 'rgba(3,5,8,0.72)');
+    rg.addColorStop(1, 'rgba(2,3,5,0.96)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0,0,w,h);
+  }
+
+  // モーダル表示（履歴・所持品・セーブ）
+  function openModal(kind){
+    modal.style.display = 'flex';
+    modalBody.innerHTML = '';
+    if(kind === 'log'){
+      modalTitle.textContent = 'これまでの履歴';
+      modalBody.textContent = state.logs.join('\n\n') || 'まだ履歴はありません。';
+    } else if(kind === 'item'){
+      modalTitle.textContent = '所持品・調査メモ';
+      var list = state.items.length ? state.items.map(function(it){ return '・' + it; }).join('\n') : '・懐中電灯\n・スマートフォン';
+      modalBody.textContent = '【所持アイテム】\n' + list + '\n\n【状態】\n正気度: ' + state.sanity + '%\n手がかり解明度: ' + state.truth;
+    } else if(kind === 'save' || kind === 'load'){
+      modalTitle.textContent = (kind === 'save') ? '記録する（セーブ）' : '記録から再開（ロード）';
+      for(var i=1;i<=3;i++){
+        (function(slot){
+          var raw = safeGet('kirisame_save_' + slot);
+          var data = raw ? JSON.parse(raw) : null;
+          var card = document.createElement('div');
+          card.className = 'slot-card';
+          card.textContent = data ? ('スロット ' + slot + '：' + (SCENES[data.scene] ? SCENES[data.scene].loc : '記録あり')) : ('スロット ' + slot + '：空きデータ');
+          card.onclick = function(){
+            playSE('tap');
+            if(kind === 'save'){
+              safeSet('kirisame_save_' + slot, JSON.stringify(state));
+              modal.style.display = 'none';
+            } else if(data){
+              state = data;
+              modal.style.display = 'none';
+              if(expLoop){ clearInterval(expLoop); expLoop = null; }
+              renderNovel();
+            }
+          };
+          modalBody.appendChild(card);
+        })(i);
+      }
+    }
+  }
+
+  // イベントバインディング（クリック＆タッチ完全対応）
+  document.getElementById('btn-start').onclick = function(){
+    initAudio();
+    startDrone();
+    state = { scene:'ch1_start', idx:0, sanity:100, truth:0, items:['懐中電灯','スマートフォン'], flags:{}, logs:[], mode:'novel' };
+    goScene('ch1_start');
+  };
+  document.getElementById('btn-load-title').onclick = function(){
+    initAudio();
+    openModal('load');
+  };
+  document.getElementById('btn-sound-toggle').onclick = function(){
+    soundOn = !soundOn;
+    this.textContent = '音響: ' + (soundOn ? 'ON' : 'OFF');
+    if(soundOn){ initAudio(); playSE('tap'); }
+  };
+
+  novelBox.onclick = function(e){
+    if(e.target.tagName === 'BUTTON') return;
+    advanceNovel();
+  };
+
+  document.getElementById('btn-log').onclick = function(e){ e.stopPropagation(); openModal('log'); };
+  document.getElementById('btn-item').onclick = function(e){ e.stopPropagation(); openModal('item'); };
+  document.getElementById('btn-save').onclick = function(e){ e.stopPropagation(); openModal('save'); };
+  document.getElementById('btn-title').onclick = function(e){
+    e.stopPropagation();
+    if(expLoop){ clearInterval(expLoop); expLoop = null; }
+    state.mode = 'title';
+    titleScreen.style.display = 'flex';
+  };
+  document.getElementById('btn-modal-close').onclick = function(){ modal.style.display = 'none'; };
+
+  // 探索パッド操作
+  function bindDir(id, dx, dy){
+    var el = document.getElementById(id);
+    el.onclick = function(){ movePlayer(dx, dy); };
+  }
+  bindDir('btn-up', 0, -1);
+  bindDir('btn-down', 0, 1);
+  bindDir('btn-left', -1, 0);
+  bindDir('btn-right', 1, 0);
+  document.getElementById('btn-act').onclick = inspectTile;
+  document.getElementById('btn-exp-item').onclick = function(){ openModal('item'); };
+
+  // 初期タイトル背景描画
+  drawNovelBG('dusk_town');
+})();
+</script>
+</body>
+</html>

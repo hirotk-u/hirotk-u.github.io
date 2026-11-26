@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>デスマーチ・エスケープ ～5次請けエンジニアの逆襲～</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* カスタムフォント＆Android向けタッチ最適化 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Noto Sans JP', sans-serif;
+      touch-action: manipulation;
+    }
+    .font-pixel {
+      font-family: 'DotGothic16', monospace;
+    }
+
+    /* 炎上アラート背景エフェクト */
+    @keyframes firePulse {
+      0%, 100% { box-shadow: inset 0 0 25px rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: inset 0 0 45px rgba(239, 68, 68, 0.55); }
+    }
+    .burning-border {
+      animation: firePulse 2.5s infinite ease-in-out;
+    }
+
+    /* ダメージ時の画面シェイク */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+    .shake-screen {
+      animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* スキャンライン風オーバーレイ */
+    .scanlines {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0,0,0,0.18) 50%,
+        rgba(0,0,0,0.18)
+      );
+      background-size: 100% 4px;
+    }
+
+    /* Androidタッチパッドボタン立体感 */
+    .pad-btn {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid #334155;
+      box-shadow: 0 4px 0 #020617, 0 6px 12px rgba(0,0,0,0.6);
+      transition: transform 0.06s, box-shadow 0.06s, background 0.1s;
+    }
+    .pad-btn:active, .pad-btn.active-press {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #020617, 0 2px 4px rgba(0,0,0,0.6);
+      background: #334155;
+      border-color: #38bdf8;
+    }
+
+    .action-btn-a {
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      border: 2px solid #f87171;
+      box-shadow: 0 4px 0 #450a0a, 0 6px 12px rgba(220, 38, 38, 0.4);
+    }
+    .action-btn-a:active, .action-btn-a.active-press {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #450a0a;
+      background: #ef4444;
+    }
+
+    .action-btn-b {
+      background: linear-gradient(145deg, #0284c7, #075985);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 4px 0 #082f49, 0 6px 12px rgba(2, 132, 199, 0.4);
+    }
+    .action-btn-b:active, .action-btn-b.active-press {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #082f49;
+      background: #0ea5e9;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-full w-full max-w-2xl mx-auto border-x border-slate-800 bg-slate-950 burning-border relative">
+
+  <!-- トップステータスバー -->
+  <header class="bg-slate-900/95 border-b border-red-900/60 px-3 py-2 shrink-0 z-10">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+        <span class="font-pixel text-xs sm:text-sm text-red-400 font-bold tracking-wider">
+          炎上度: 98% [5次請けSES]
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="hud-day" class="font-pixel text-xs bg-slate-800 px-2 py-0.5 rounded text-amber-300 border border-amber-700/50">
+          Day 1 / 残業42h
+        </span>
+        <button id="btn-sound" onclick="toggleSound()" class="text-xs bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded border border-slate-600 text-slate-200" title="音声切替">
+          🔊 ON
+        </button>
+        <button onclick="openSaveModal()" class="text-xs bg-emerald-900/80 hover:bg-emerald-800 px-2 py-0.5 rounded border border-emerald-500/60 text-emerald-200 font-bold">
+          💾 保存/読込
+        </button>
+      </div>
+    </div>
+
+    <!-- ゲージ＆パラメータ -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+      <!-- メンタル -->
+      <div class="bg-slate-950/90 p-1.5 rounded border border-slate-800">
+        <div class="flex justify-between text-[11px] mb-0.5">
+          <span class="text-cyan-400 font-bold">🧠 メンタル</span>
+          <span id="stat-mental-text" class="font-pixel text-slate-200">100/100</span>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div id="bar-mental" class="bg-cyan-400 h-full transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- 体力 -->
+      <div class="bg-slate-950/90 p-1.5 rounded border border-slate-800">
+        <div class="flex justify-between text-[11px] mb-0.5">
+          <span class="text-emerald-400 font-bold">⚡ 体力</span>
+          <span id="stat-stamina-text" class="font-pixel text-slate-200">100/100</span>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div id="bar-stamina" class="bg-emerald-400 h-full transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- 技術力 & 証拠 -->
+      <div class="bg-slate-950/90 p-1.5 rounded border border-slate-800 flex items-center justify-between px-2">
+        <span class="text-amber-400 font-bold text-[11px]">💻 技術力</span>
+        <span id="stat-tech" class="font-pixel text-sm text-amber-300 font-bold">Lv.1</span>
+      </div>
+
+      <div class="bg-slate-950/90 p-1.5 rounded border border-slate-800 flex items-center justify-between px-2">
+        <span class="text-rose-400 font-bold text-[11px]">📁 証拠品</span>
+        <span id="stat-evidence" class="font-pixel text-sm text-rose-300 font-bold">0 / 4</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインゲームビューポート -->
+  <main id="game-viewport" class="relative flex-1 w-full overflow-hidden bg-slate-950 flex flex-col">
+    
+    <!-- 1. タイトル画面オーバーレイ -->
+    <div id="screen-title" class="absolute inset-0 z-30 bg-slate-950 flex flex-col items-center justify-center p-5 text-center">
+      <div class="mb-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 text-xs font-pixel tracking-widest animate-pulse">
+        SYSTEM CRITICAL // 納期まであと3日
+      </div>
+      <h1 class="font-pixel text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-red-400 to-rose-500 mb-2 leading-tight">
+        デスマーチ・エスケープ<br>
+        <span class="text-lg sm:text-2xl text-slate-200">～5次請けエンジニアの逆襲～</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
+        元請け→2次→3次→4次→<span class="text-amber-300 font-bold">自社(5次請け)</span>。<br>
+        中抜き率75%の客先常駐現場で、仕様変更の嵐と無茶振りPMをかわし、<br>
+        「証拠」を集めてこの炎上案件から生還せよ！
+      </p>
+
+      <div class="flex flex-col gap-3 w-full max-w-xs">
+        <button onclick="startNewGame()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-base shadow-lg shadow-red-900/40 border border-red-400/50 transition active:scale-95">
+          🔥 新規プロジェクト参画 (はじめから)
+        </button>
+        <button id="btn-continue-local" onclick="loadFromLocalStorage()" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-sm border border-cyan-700/50 transition active:scale-95 hidden">
+          ▶ オートセーブから再開
+        </button>
+        <button onclick="triggerFileImport()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 font-bold text-xs border border-emerald-700/50 transition active:scale-95">
+          📂 ローカル保存ファイル(.json)を読み込む
+        </button>
+      </div>
+
+      <p class="mt-6 text-[11px] text-slate-500 font-pixel">
+        ※画面下部のAndroidタッチパッド、または画面タップで操作できます
+      </p>
+    </div>
+
+    <!-- 2. 2Dオフィス探索キャンバスエリア -->
+    <div id="screen-map" class="relative flex-1 w-full h-full flex flex-col">
+      <!-- 現在の場所とミニガイド -->
+      <div class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-3 py-1.5 flex items-center justify-between text-xs z-10">
+        <span id="map-location-name" class="font-pixel text-amber-300 font-bold">📍 開発フロア（5次請け島）</span>
+        <span id="map-hint" class="text-slate-400 text-[11px]">十字キーで移動 / [A]で調査・会話</span>
+      </div>
+
+      <!-- Canvasコンテナ -->
+      <div id="canvas-wrapper" class="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center bg-[#0b101b]">
+        <canvas id="office-canvas" class="block w-full h-full"></canvas>
+        <div class="pointer-events-none absolute inset-0 scanlines opacity-40"></div>
+        
+        <!-- 近づいた時のインタラクト吹き出しボタン（タップでも調査可能） -->
+        <button id="floating-interact-btn" onclick="handleActionA()" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg shadow-amber-500/30 border-2 border-white animate-bounce">
+          🔍 調べる / 話す [A]
+        </button>
+      </div>
+
+      <!-- 画面下部ミニログバー -->
+      <div id="mini-log" class="bg-slate-900/95 border-t border-slate-800 px-3 py-2 text-xs text-slate-300 font-pixel truncate shrink-0">
+        > 深夜23:40... Slackの通知音が鳴り止まない。まずは周囲を調べよう。
+      </div>
+    </div>
+
+    <!-- 3. イベント・会話モーダルオーバーレイ -->
+    <div id="screen-event" class="hidden absolute inset-0 z-20 bg-slate-950/90 backdrop-blur-md flex flex-col justify-between p-3 sm:p-5 overflow-y-auto">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl flex-1 flex flex-col justify-between">
+        <div>
+          <!-- キャラクター/オブジェクトヘッダー -->
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3 mb-3">
+            <div id="event-avatar" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-2xl shrink-0">
+              👨‍💻
+            </div>
+            <div>
+              <div id="event-role" class="text-[11px] font-pixel text-amber-400">3次請けリーダー</div>
+              <h2 id="event-title" class="text-base sm:text-lg font-bold text-white">無責任なサトウ</h2>
+            </div>
+          </div>
+
+          <!-- イベント本文 -->
+          <div id="event-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2 whitespace-pre-line">
+            テキストがここに入ります。
+          </div>
+        </div>
+
+        <!-- 選択肢リスト -->
+        <div id="event-choices" class="mt-4 flex flex-col gap-2">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 論破・メンタルバトル画面オーバーレイ -->
+    <div id="screen-battle" class="hidden absolute inset-0 z-20 bg-slate-950/95 flex flex-col justify-between p-3 sm:p-4 overflow-y-auto">
+      <!-- 敵ステータス -->
+      <div class="bg-red-950/40 border border-red-700/70 rounded-2xl p-3">
+        <div class="flex justify-between items-center mb-1">
+          <span id="battle-enemy-tag" class="text-[11px] font-pixel bg-red-900/80 text-red-200 px-2 py-0.5 rounded">元請けプロパー PM</span>
+          <span id="battle-enemy-hp-text" class="font-pixel text-xs text-red-300">無理難題HP: 100/100</span>
+        </div>
+        <div class="flex items-center gap-3 my-2">
+          <div id="battle-enemy-icon" class="w-14 h-14 rounded-xl bg-slate-900 border-2 border-red-500/60 flex items-center justify-center text-3xl shrink-0">
+            👹
+          </div>
+          <div class="flex-1">
+            <h3 id="battle-enemy-name" class="font-bold text-base text-white">クロダPM</h3>
+            <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden mt-1 border border-red-900">
+              <div id="battle-enemy-bar" class="bg-gradient-to-r from-red-600 to-amber-500 h-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+        <div id="battle-enemy-quote" class="bg-slate-900/90 border border-slate-700 rounded-lg p-2 text-xs text-amber-200 font-pixel">
+          「え？仕様変更？気合と根性で明日の朝までに実装できるよね？」
+        </div>
+      </div>
+
+      <!-- バトルログ -->
+      <div id="battle-log" class="my-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 font-pixel h-20 overflow-y-auto leading-relaxed">
+        > 論破バトル発生！コマンドを選択して無茶振りを撃退せよ！
+      </div>
+
+      <!-- バトルコマンド（タッチ最適化） -->
+      <div id="battle-commands" class="grid grid-cols-2 gap-2">
+        <!-- JSで生成 -->
+      </div>
+    </div>
+
+    <!-- 5. エンディング画面オーバーレイ -->
+    <div id="screen-ending" class="hidden absolute inset-0 z-30 bg-slate-950 flex flex-col items-center justify-center p-5 text-center overflow-y-auto">
+      <div id="ending-badge" class="mb-2 px-3 py-1 rounded-full text-xs font-pixel font-bold border">
+        ENDING
+      </div>
+      <div id="ending-icon" class="text-5xl mb-3">🌅</div>
+      <h2 id="ending-title" class="font-pixel text-2xl sm:text-3xl font-bold text-white mb-3">
+        エンディングタイトル
+      </h2>
+      <div id="ending-desc" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mb-5 text-left whitespace-pre-line">
+        エンディング解説
+      </div>
+      <div id="ending-stats" class="text-xs font-pixel text-amber-300 mb-5">
+        クリアリザルト
+      </div>
+      <button onclick="returnToTitle()" class="w-full max-w-xs py-3 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition active:scale-95">
+        タイトル画面へ戻る
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Android仮想タッチパッドコントローラー（下部固定） -->
+  <footer class="bg-slate-900 border-t-2 border-slate-800 px-3 py-2.5 shrink-0 select-none z-20">
+    <div class="flex items-center justify-between max-w-lg mx-auto">
+      
+      <!-- 左側：十字キー (D-Pad) -->
+      <div class="grid grid-cols-3 gap-1 w-32 h-32 sm:w-36 sm:h-36">
+        <div></div>
+        <button id="dpad-up" class="pad-btn rounded-t-xl flex items-center justify-center text-slate-200 text-lg font-bold" aria-label="上">▲</button>
+        <div></div>
+        
+        <button id="dpad-left" class="pad-btn rounded-l-xl flex items-center justify-center text-slate-200 text-lg font-bold" aria-label="左">◀</button>
+        <div class="bg-slate-950 rounded-md border border-slate-800 flex items-center justify-center">
+          <div class="w-2.5 h-2.5 rounded-full bg-slate-700"></div>
+        </div>
+        <button id="dpad-right" class="pad-btn rounded-r-xl flex items-center justify-center text-slate-200 text-lg font-bold" aria-label="右">▶</button>
+        
+        <div></div>
+        <button id="dpad-down" class="pad-btn rounded-b-xl flex items-center justify-center text-slate-200 text-lg font-bold" aria-label="下">▼</button>
+        <div></div>
+      </div>
+
+      <!-- 中央：システム・メニューショートカット -->
+      <div class="flex flex-col items-center gap-2">
+        <button onclick="openInventoryModal()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 shadow active:scale-95">
+          🎒 所持品・証拠
+        </button>
+        <button onclick="openSaveModal()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-emerald-300 shadow active:scale-95">
+          💾 ローカル保存
+        </button>
+        <span class="text-[10px] font-pixel text-slate-500">ANDROID PAD</span>
+      </div>
+
+      <!-- 右側：A / B アクションボタン -->
+      <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+        <!-- Bボタン（キャンセル/休憩・ステータス確認） -->
+        <button id="btn-pad-b" onclick="handleActionB()" class="action-btn-b absolute bottom-2 left-1 w-14 h-14 sm:w-15 sm:h-15 rounded-full flex flex-col items-center justify-center text-white font-bold">
+          <span class="text-base leading-none">B</span>
+          <span class="text-[9px] opacity-80">休憩/戻</span>
+        </button>
+
+        <!-- Aボタン（決定/調査/話す） -->
+        <button id="btn-pad-a" onclick="handleActionA()" class="action-btn-a absolute top-2 right-1 w-16 h-16 sm:w-17 sm:h-17 rounded-full flex flex-col items-center justify-center text-white font-bold">
+          <span class="text-lg leading-none">A</span>
+          <span class="text-[10px] opacity-90">調査/決定</span>
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ローカル保存ファイル＆データ管理モーダル -->
+  <div id="modal-save" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-bold text-base text-emerald-400 flex items-center gap-2">
+          💾 セーブデータ管理（ローカルファイル対応）
+        </h3>
+        <button onclick="closeSaveModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+        ブラウザ内保存に加え、端末のストレージに<span class="text-amber-300 font-bold">.jsonファイル</span>としてセーブデータを書き出し・読み込みできます。
+      </p>
+
+      <div class="space-y-2.5">
+        <button onclick="saveToLocalStorage(true)" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-600/50 text-cyan-300 font-bold text-xs flex items-center justify-between">
+          <span>📥 ブラウザにクイックセーブ</span>
+          <span class="text-[10px] text-slate-400">LocalStorage</span>
+        </button>
+
+        <button onclick="loadFromLocalStorage()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs flex items-center justify-between">
+          <span>📤 ブラウザからクイックロード</span>
+          <span id="modal-local-date" class="text-[10px] text-slate-400">データなし</span>
+        </button>
+
+        <hr class="border-slate-800 my-2">
+
+        <button onclick="exportSaveFile()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-bold text-xs flex items-center justify-between shadow-lg">
+          <span>📁 ローカルファイルへ保存 (ダウンロード)</span>
+          <span class="font-pixel text-[10px] bg-emerald-950 px-2 py-0.5 rounded">.JSON</span>
+        </button>
+
+        <button onclick="triggerFileImport()" class="w-full py-3 px-4 rounded-xl bg-amber-700 hover:bg-amber-600 border border-amber-400/50 text-white font-bold text-xs flex items-center justify-between shadow-lg">
+          <span>📂 ローカルファイルから復元 (読み込み)</span>
+          <span class="font-pixel text-[10px] bg-amber-950 px-2 py-0.5 rounded">.JSON</span>
+        </button>
+        <input type="file" id="file-import-input" accept=".json,application/json" class="hidden" onchange="importSaveFile(event)">
+      </div>
+
+      <div id="save-feedback" class="mt-3 text-center text-xs font-pixel text-emerald-400 min-h-[1.25rem]"></div>
+
+      <button onclick="closeSaveModal()" class="mt-3 w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
+        閉じる
+      </button>
+    </div>
+  </div>
+
+  <!-- 所持品・証拠リストモーダル -->
+  <div id="modal-inventory" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+        <h3 class="font-bold text-base text-amber-400">🎒 所持アイテム & 集めた証拠</h3>
+        <button onclick="closeInventoryModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="overflow-y-auto space-y-4 flex-1 pr-1">
+        <div>
+          <h4 class="text-xs font-bold text-rose-400 mb-2">📁 炎上・偽装請負の証拠品 (脱出の鍵)</h4>
+          <div id="inv-evidence-list" class="space-y-1.5 text-xs">
+            <!-- JS生成 -->
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-cyan-400 mb-2">🥤 消費アイテム (タップで使用)</h4>
+          <div id="inv-item-list" class="space-y-1.5 text-xs">
+            <!-- JS生成 -->
+          </div>
+        </div>
+      </div>
+
+      <button onclick="closeInventoryModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+        閉じる
+      </button>
+    </div>
+  </div>
+
+  <!-- トースト通知ボックス（alert代替） -->
+  <div id="toast-box" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toast-text" class="bg-slate-900/95 border border-amber-400 text-amber-200 px-4 py-2 rounded-full text-xs font-bold shadow-xl">
+      通知メッセージ
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * デスマーチ・エスケープ ～5次請けエンジニアの逆襲～
+ * 完全単一ファイルHTML / Androidタッチパッド & ローカルJSONセーブ対応
+ * ============================================================================
+ */
+
+// --- Web Audio API レトロ効果音エンジン ---
+const AudioEngine = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+  playTone(freq, type = 'square', duration = 0.08, vol = 0.08) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {}
+  },
+  step() { this.playTone(180, 'triangle', 0.04, 0.04); },
+  select() { this.playTone(520, 'square', 0.07, 0.07); },
+  confirm() {
+    this.playTone(587, 'square', 0.07, 0.08);
+    setTimeout(() => this.playTone(880, 'square', 0.12, 0.08), 65);
+  },
+  damage() {
+    this.playTone(140, 'sawtooth', 0.18, 0.12);
+    setTimeout(() => this.playTone(95, 'sawtooth', 0.22, 0.12), 80);
+  },
+  heal() {
+    this.playTone(440, 'sine', 0.1, 0.09);
+    setTimeout(() => this.playTone(660, 'sine', 0.15, 0.09), 90);
+  },
+  getEvidence() {
+    [523, 659, 784, 1046].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'square', 0.11, 0.08), i * 75);
+    });
+  }
+};
+
+function toggleSound() {
+  AudioEngine.enabled = !AudioEngine.enabled;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = AudioEngine.enabled ? '🔊 ON' : '🔇 OFF';
+  if (AudioEngine.enabled) AudioEngine.select();
+}
+
+// --- ゲーム状態管理 (State) ---
+const DEFAULT_STATE = {
+  screen: 'title', // 'title' | 'map' | 'event' | 'battle' | 'ending'
+  day: 1,
+  overtime: 42,
+  mental: 100,
+  maxMental: 100,
+  stamina: 100,
+  maxStamina: 100,
+  tech: 1,
+  player: { x: 2, y: 8, dir: 'up' },
+  evidence: [], // 収集した証拠ID配列
+  items: {
+    redbull: 2,
+    earplugs: 1,
+    resignation: 0
+  },
+  flags: {
+    talkedSenior: false,
+    checkedServer: false,
+    defeatedConsultant: false,
+    defeatedLeader: false,
+    gotCoffeeBoost: false,
+    foundSecretDoc: false
+  }
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+// --- 証拠品マスターデータ ---
+const EVIDENCE_MASTER = {
+  spec_mail: {
+    id: 'spec_mail',
+    name: '元請けの無茶振り仕様変更メール',
+    desc: '「口頭で伝えたので追加費用なし」と明記された証拠スクショ。'
+  },
+  illegal_dispatch: {
+    id: 'illegal_dispatch',
+    name: '偽装請負の指揮命令ログ',
+    desc: '元請けPMが5次請けの自分に直接残業指示を出しているSlack履歴。'
+  },
+  server_backdoor: {
+    id: 'server_backdoor',
+    name: '秘匿されたスパゲッティ設計書',
+    desc: '3年前に元請け自身が作った致命的バグを隠蔽した報告書。'
+  },
+  kintai_falsify: {
+    id: 'kintai_falsify',
+    name: '勤怠改ざん指示の録音データ',
+    desc: '「月160h超えた分は来月に回して」と3次請けリーダーが発言した音声。'
+  }
+};
+
+// --- オフィスマップ定義 (14列 x 11行) ---
+// 0: 床, 1: 壁, 2: デスク/PC, 3: サーバーラック, 4: 給湯器/自販機, 5: 非常口ドア
+const MAP_COLS = 14;
+const MAP_ROWS = 11;
+const OFFICE_MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,5,1],
+  [1,3,3,0,0,1,0,0,0,0,0,0,0,1],
+  [1,3,3,0,0,1,0,2,2,0,2,2,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,0,1,1,1,0,2,2,0,2,2,0,1],
+  [1,4,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,4,0,0,1,1,0,2,2,0,2,2,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,2,2,0,2,2,0,0,0,2,2,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+// マップ上のインタラクト対象（NPC・オブジェクト）
+const MAP_ENTITIES = [
+  { id: 'my_desk', x: 2, y: 8, icon: '💻', label: '自分のPCデスク', color: '#38bdf8' },
+  { id: 'senior', x: 5, y: 8, icon: '🧟', label: '疲弊した4次請け先輩', color: '#a3e635' },
+  { id: 'vending', x: 1, y: 5, icon: '🥤', label: '深夜の給湯室・自販機', color: '#34d399' },
+  { id: 'server', x: 2, y: 2, icon: '🗄️', label: '灼熱のサーバー室', color: '#f43f5e' },
+  { id: 'consultant', x: 7, y: 6, icon: '🕶️', label: '意識高い系コンサル', color: '#c084fc' },
+  { id: 'leader', x: 10, y: 4, icon: '👔', label: '3次請けリーダー', color: '#fb923c' },
+  { id: 'pm_boss', x: 10, y: 2, icon: '👹', label: '元請けクロダPM', color: '#ef4444' },
+  { id: 'exit_door', x: 12, y: 0, icon: '🚪', label: '非常階段（脱出口）', color: '#10b981' }
+];
+
+// --- UIヘルパー ---
+function showToast(msg) {
+  const box = document.getElementById('toast-box');
+  const txt = document.getElementById('toast-text');
+  txt.textContent = msg;
+  box.classList.remove('opacity-0', '-translate-y-2');
+  box.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    box.classList.remove('opacity-100', 'translate-y-0');
+    box.classList.add('opacity-0', '-translate-y-2');
+  }, 2400);
+}
+
+function triggerShake() {
+  const vp = document.getElementById('game-viewport');
+  vp.classList.remove('shake-screen');
+  void vp.offsetWidth;
+  vp.classList.add('shake-screen');
+}
+
+function setMiniLog(text) {
+  document.getElementById('mini-log').textContent = '> ' + text;
+}
+
+function updateHUD() {
+  document.getElementById('hud-day').textContent = `Day ${state.day} / 残業${state.overtime}h`;
+  document.getElementById('stat-mental-text').textContent = `${state.mental}/${state.maxMental}`;
+  document.getElementById('stat-stamina-text').textContent = `${state.stamina}/${state.maxStamina}`;
+  document.getElementById('bar-mental').style.width = `${Math.max(0, (state.mental / state.maxMental) * 100)}%`;
+  document.getElementById('bar-stamina').style.width = `${Math.max(0, (state.stamina / state.maxStamina) * 100)}%`;
+  document.getElementById('stat-tech').textContent = `Lv.${state.tech}`;
+  document.getElementById('stat-evidence').textContent = `${state.evidence.length} / 4`;
+
+  // メンタル危険域の色変化
+  const mBar = document.getElementById('bar-mental');
+  mBar.className = state.mental <= 30 ? 'bg-red-500 h-full transition-all duration-300' : 'bg-cyan-400 h-full transition-all duration-300';
+
+  checkGameOverCondition();
+}
+
+function checkGameOverCondition() {
+  if (state.screen === 'ending') return;
+  if (state.mental <= 0) {
+    triggerEnding('mental_break');
+  } else if (state.stamina <= 0) {
+    triggerEnding('karoshi');
+  }
+}
+
+function switchScreen(screenName) {
+  state.screen = screenName;
+  ['title', 'map', 'event', 'battle', 'ending'].forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (s === screenName) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  });
+  if (screenName === 'map') {
+    resizeCanvas();
+    drawMap();
+    checkNearbyInteractable();
+  }
+}
+
+// --- プレイヤー移動 & 2Dオフィス描画 ---
+const canvas = document.getElementById('office-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrapper = document.getElementById('canvas-wrapper');
+  if (!wrapper) return;
+  canvas.width = wrapper.clientWidth;
+  canvas.height = wrapper.clientHeight;
+  drawMap();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function drawMap() {
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const tileSize = Math.floor(Math.min(w / MAP_COLS, h / MAP_ROWS));
+  const offsetX = Math.floor((w - tileSize * MAP_COLS) / 2);
+  const offsetY = Math.floor((h - tileSize * MAP_ROWS) / 2);
+
+  // タイル描画
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      const tile = OFFICE_MAP[r][c];
+      const x = offsetX + c * tileSize;
+      const y = offsetY + r * tileSize;
+
+      // 床ベース
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#111827' : '#0f172a';
+      ctx.fillRect(x, y, tileSize, tileSize);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, tileSize, tileSize);
+
+      if (tile === 1) {
+        // 壁
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x + 2, y + 2, tileSize - 4, 4);
+      } else if (tile === 2) {
+        // オフィスデスク
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 3, y + 4, tileSize - 6, tileSize - 8);
+        ctx.strokeStyle = '#64748b';
+        ctx.strokeRect(x + 3, y + 4, tileSize - 6, tileSize - 8);
+      } else if (tile === 3) {
+        // サーバーラック
+        ctx.fillStyle = '#1f1218';
+        ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(x + 6, y + 6, 4, 4);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(x + 13, y + 6, 4, 4);
+      } else if (tile === 4) {
+        // 給湯設備
+        ctx.fillStyle = '#064e3b';
+        ctx.fillRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
+      } else if (tile === 5) {
+        // 非常口
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+      }
+    }
+  }
+
+  // エンティティ（NPC・オブジェクト）描画
+  ctx.font = `${Math.floor(tileSize * 0.62)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  MAP_ENTITIES.forEach(ent => {
+    const cx = offsetX + ent.x * tileSize + tileSize / 2;
+    const cy = offsetY + ent.y * tileSize + tileSize / 2;
+
+    // ターゲットマーカー
+    ctx.beginPath();
+    ctx.arc(cx, cy, tileSize * 0.38, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ent.color;
+    ctx.stroke();
+
+    ctx.fillText(ent.icon, cx, cy + 1);
+  });
+
+  // プレイヤー描画（5次請けエンジニア）
+  const px = offsetX + state.player.x * tileSize + tileSize / 2;
+  const py = offsetY + state.player.y * tileSize + tileSize / 2;
+
+  ctx.beginPath();
+  ctx.arc(px, py, tileSize * 0.42, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#38bdf8';
+  ctx.stroke();
+
+  ctx.fillText('🧑‍💻', px, py + 1);
+}
+
+function getAdjacentEntity() {
+  const dirs = [
+    { dx: 0, dy: 0 },
+    { dx: 0, dy: -1 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 1, dy: 0 }
+  ];
+  // 向いている方向を優先
+  const dirMap = { up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } };
+  const pref = dirMap[state.player.dir];
+  const ordered = [pref, ...dirs];
+
+  for (const d of ordered) {
+    const tx = state.player.x + d.dx;
+    const ty = state.player.y + d.dy;
+    const found = MAP_ENTITIES.find(e => e.x === tx && e.y === ty);
+    if (found) return found;
+  }
+  return null;
+}
+
+function checkNearbyInteractable() {
+  const ent = getAdjacentEntity();
+  const btn = document.getElementById('floating-interact-btn');
+  const loc = document.getElementById('map-location-name');
+  if (ent) {
+    btn.classList.remove('hidden');
+    btn.textContent = `🔍 ${ent.label} [A]`;
+    loc.textContent = `📍 接近中: ${ent.label}`;
+  } else {
+    btn.classList.add('hidden');
+    loc.textContent = state.player.x <= 4 && state.player.y <= 3
+      ? '📍 灼熱のサーバー室エリア'
+      : state.player.x >= 7
+      ? '📍 元請け・管理職エリア'
+      : '📍 開発フロア（5次請け島）';
+  }
+}
+
+function movePlayer(dx, dy, dirName) {
+  if (state.screen !== 'map') return;
+  if (!document.getElementById('modal-save').classList.contains('hidden')) return;
+  if (!document.getElementById('modal-inventory').classList.contains('hidden')) return;
+
+  state.player.dir = dirName;
+  const nx = state.player.x + dx;
+  const ny = state.player.y + dy;
+
+  if (nx < 0 || nx >= MAP_COLS || ny < 0 || ny >= MAP_ROWS) return;
+
+  const tile = OFFICE_MAP[ny][nx];
+  // 非常口(5)は乗れる、床(0)も乗れる。壁(1)・机(2)・サーバー(3)・給湯(4)は手前で止まる
+  if (tile === 0 || tile === 5) {
+    // 他のNPCと重ならないようにする
+    const blockingNpc = MAP_ENTITIES.find(e => e.x === nx && e.y === ny && e.id !== 'exit_door');
+    if (!blockingNpc) {
+      state.player.x = nx;
+      state.player.y = ny;
+      AudioEngine.step();
+    }
+  }
+  drawMap();
+  checkNearbyInteractable();
+}
+
+// --- Android仮想D-Pad 長押し連続移動対応 ---
+let moveInterval = null;
+function bindDpadButton(id, dx, dy, dirName) {
+  const btn = document.getElementById(id);
+  const startMove = (e) => {
+    e.preventDefault();
+    btn.classList.add('active-press');
+    movePlayer(dx, dy, dirName);
+    clearInterval(moveInterval);
+    moveInterval = setInterval(() => movePlayer(dx, dy, dirName), 160);
+  };
+  const stopMove = (e) => {
+    e.preventDefault();
+    btn.classList.remove('active-press');
+    clearInterval(moveInterval);
+  };
+  btn.addEventListener('touchstart', startMove, { passive: false });
+  btn.addEventListener('touchend', stopMove, { passive: false });
+  btn.addEventListener('touchcancel', stopMove, { passive: false });
+  btn.addEventListener('mousedown', startMove);
+  btn.addEventListener('mouseup', stopMove);
+  btn.addEventListener('mouseleave', stopMove);
+}
+
+bindDpadButton('dpad-up', 0, -1, 'up');
+bindDpadButton('dpad-down', 0, 1, 'down');
+bindDpadButton('dpad-left', -1, 0, 'left');
+bindDpadButton('dpad-right', 1, 0, 'right');
+
+// キーボード操作もサポート（PC確認用）
+window.addEventListener('keydown', (e) => {
+  if (state.screen === 'map') {
+    if (e.key === 'ArrowUp' || e.key === 'w') movePlayer(0, -1, 'up');
+    if (e.key === 'ArrowDown' || e.key === 's') movePlayer(0, 1, 'down');
+    if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer(-1, 0, 'left');
+    if (e.key === 'ArrowRight' || e.key === 'd') movePlayer(1, 0, 'right');
+    if (e.key === 'Enter' || e.key === ' ') handleActionA();
+  }
+});
+
+// キャンバス直接タップで隣接移動＆調査
+canvas.addEventListener('click', (e) => {
+  if (state.screen !== 'map') return;
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+
+  const tileSize = Math.floor(Math.min(canvas.width / MAP_COLS, canvas.height / MAP_ROWS));
+  const offsetX = Math.floor((canvas.width - tileSize * MAP_COLS) / 2);
+  const offsetY = Math.floor((canvas.height - tileSize * MAP_ROWS) / 2);
+
+  const targetCol = Math.floor((clickX - offsetX) / tileSize);
+  const targetRow = Math.floor((clickY - offsetY) / tileSize);
+
+  const dx = targetCol - state.player.x;
+  const dy = targetRow - state.player.y;
+
+  if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && (dx === 0 || dy === 0)) {
+    const ent = MAP_ENTITIES.find(item => item.x === targetCol && item.y === targetRow);
+    if (ent) {
+      triggerEntityEvent(ent.id);
+      return;
+    }
+  }
+  if (Math.abs(dx) > Math.abs(dy)) {
+    movePlayer(dx > 0 ? 1 : -1, 0, dx > 0 ? 'right' : 'left');
+  } else if (dy !== 0) {
+    movePlayer(0, dy > 0 ? 1 : -1, dy > 0 ? 'down' : 'up');
+  }
+});
+
+// --- A / B ボタン動作 ---
+function handleActionA() {
+  AudioEngine.select();
+  if (state.screen === 'map') {
+    const ent = getAdjacentEntity();
+    if (ent) {
+      triggerEntityEvent(ent.id);
+    } else {
+      setMiniLog('ここには特に何もないようだ。光っている場所や人物に近づこう。');
+    }
+  } else if (state.screen === 'event') {
+    const firstBtn = document.querySelector('#event-choices button');
+    if (firstBtn) firstBtn.click();
+  }
+}
+
+function handleActionB() {
+  AudioEngine.select();
+  if (state.screen === 'map') {
+    // 休憩して時間経過＆微回復、または所持品確認
+    openInventoryModal();
+  } else if (state.screen === 'event') {
+    // イベントキャンセル可能な場合マップへ戻る
+    switchScreen('map');
+  }
+}
+
+// --- 証拠獲得ヘルパー ---
+function grantEvidence(evId) {
+  if (!state.evidence.includes(evId)) {
+    state.evidence.push(evId);
+    AudioEngine.getEvidence();
+    showToast(`📁 証拠入手: ${EVIDENCE_MASTER[evId].name}`);
+    updateHUD();
+    saveToLocalStorage(false);
+    return true;
+  }
+  return false;
+}
+
+// --- イベントシステム ---
+function showEventModal({ icon, role, title, text, choices }) {
+  document.getElementById('event-avatar').textContent = icon;
+  document.getElementById('event-role').textContent = role;
+  document.getElementById('event-title').textContent = title;
+  document.getElementById('event-text').textContent = text;
+
+  const choiceContainer = document.getElementById('event-choices');
+  choiceContainer.innerHTML = '';
+
+  choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = `w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-bold transition active:scale-98 ${
+      ch.style === 'danger'
+        ? 'bg-red-950/70 hover:bg-red-900 border-red-600 text-red-200'
+        : ch.style === 'primary'
+        ? 'bg-cyan-950/80 hover:bg-cyan-900 border-cyan-500 text-cyan-200'
+        : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200'
+    }`;
+    btn.textContent = ch.label;
+    btn.onclick = () => {
+      AudioEngine.confirm();
+      ch.action();
+    };
+    choiceContainer.appendChild(btn);
+  });
+
+  switchScreen('event');
+}
+
+function triggerEntityEvent(entityId) {
+  switch (entityId) {
+    case 'my_desk':
+      showEventModal({
+        icon: '💻',
+        role: '5次請けエンジニアの作業端末',
+        title: '自分のPCデスク（Slack炎上中）',
+        text: `画面右下のSlack通知が「99+」で真っ赤に染まっている。\n元請けPMから「明日朝9時までに新機能の追加と単体テスト完了よろしく！」とメンションが飛んできている。\n\n現在の技術力: Lv.${state.tech}`,
+        choices: [
+          {
+            label: '🔍 メール履歴を漁って証拠をスクショする (体力 -10)',
+            style: 'primary',
+            action: () => {
+              state.stamina -= 10;
+              state.overtime += 2;
+              const got = grantEvidence('spec_mail');
+              updateHUD();
+              switchScreen('map');
+              setMiniLog(got
+                ? '無茶振り仕様変更メールの魚拓を確保した！'
+                : 'これ以上のメール証拠はないようだ。');
+            }
+          },
+          {
+            label: '⚡ 気合いでレガシーコードをリファクタリング (技術力UP / 体力 -15)',
+            action: () => {
+              state.stamina -= 15;
+              state.mental -= 5;
+              state.tech += 1;
+              state.overtime += 3;
+              AudioEngine.heal();
+              updateHUD();
+              switchScreen('map');
+              showToast(`💻 技術力が Lv.${state.tech} に上がった！`);
+              setMiniLog('謎のスパゲッティコードを解読し、技術力が向上した！');
+            }
+          },
+          {
+            label: '離れる',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+
+    case 'senior':
+      showEventModal({
+        icon: '🧟',
+        role: '4次請け・現場歴2年の先輩',
+        title: '虚無の瞳をしたタカハシ先輩',
+        text: state.flags.talkedSenior
+          ? '「……俺の分まで、定時で帰ってくれよ……サーバー室の奥に、元請けが隠してる設計書があるらしい……」'
+          : '「ヒヒ……君も5次請けか。俺はもう3ヶ月家に帰ってないんだ。\nいいか、この現場は『偽装請負』の温床だ。元請けPMが直接指示を出してきたら、必ずログを残せ。あと、これを持っていきな……」',
+        choices: [
+          {
+            label: '🎁 先輩から「退職届のテンプレート」と助言を受け取る',
+            style: 'primary',
+            action: () => {
+              if (!state.flags.talkedSenior) {
+                state.flags.talkedSenior = true;
+                state.items.resignation = 1;
+                state.items.redbull += 1;
+                AudioEngine.heal();
+                showToast('📄「退職届」と「レッドブル」を入手！');
+              } else {
+                state.mental = Math.min(state.maxMental, state.mental + 10);
+                showToast('先輩と愚痴を言い合いメンタルが少し回復した');
+              }
+              updateHUD();
+              switchScreen('map');
+              setMiniLog('タカハシ先輩から現場の闇と「退職届」を託された。');
+            }
+          },
+          {
+            label: 'そっとしておく',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+
+    case 'vending':
+      showEventModal({
+        icon: '🥤',
+        role: '深夜のオアシス',
+        title: '給湯室＆エナドリ自販機',
+        text: '深夜の給湯室。誰かが飲み残したコーヒーと、レッドブルが補充されたばかりの自販機がある。\n少しだけ息抜きができそうだ。',
+        choices: [
+          {
+            label: '⚡ レッドブルを1本購入して一気飲み (体力+35 / メンタル+15)',
+            style: 'primary',
+            action: () => {
+              state.stamina = Math.min(state.maxStamina, state.stamina + 35);
+              state.mental = Math.min(state.maxMental, state.mental + 15);
+              state.overtime += 1;
+              AudioEngine.heal();
+              updateHUD();
+              switchScreen('map');
+              showToast('翼を授かった！体力とメンタルが回復！');
+              setMiniLog('カフェインが血管を駆け巡る！もう少し戦えそうだ。');
+            }
+          },
+          {
+            label: '🔍 ゴミ箱に捨てられたシュレッダー屑を調べる',
+            action: () => {
+              state.stamina -= 5;
+              const got = grantEvidence('illegal_dispatch');
+              updateHUD();
+              switchScreen('map');
+              setMiniLog(got
+                ? '偽装請負の指揮命令系統図のコピーを発見した！'
+                : 'もう目ぼしいゴミは落ちていない。');
+            }
+          },
+          {
+            label: '戻る',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+
+    case 'server':
+      showEventModal({
+        icon: '🗄️',
+        role: '室温38度の灼熱空間',
+        title: '本番環境サーバーラック',
+        text: 'ファンが悲鳴を上げながら回転している。モニターには「本番DB CPU使用率 99.8%」の警告。\nラックの隙間に古いUSBメモリと紙のファイルが挟まっている。',
+        choices: [
+          {
+            label: '📁 挟まっている機密ファイルを回収する (体力 -10)',
+            style: 'primary',
+            action: () => {
+              state.stamina -= 10;
+              const got = grantEvidence('server_backdoor');
+              updateHUD();
+              switchScreen('map');
+              setMiniLog(got
+                ? '元請けが3年前に隠蔽した「スパゲッティ設計書」を入手！'
+                : 'サーバーは相変わらず爆音で唸っている。');
+            }
+          },
+          {
+            label: '🛠️ クエリを最適化して負荷を下げる (技術力Lv2以上必要)',
+            action: () => {
+              if (state.tech >= 2) {
+                state.tech += 1;
+                state.mental = Math.min(state.maxMental, state.mental + 20);
+                AudioEngine.confirm();
+                updateHUD();
+                switchScreen('map');
+                showToast('神エンジニア降臨！CPU使用率が12%に激減！');
+                setMiniLog('インデックスを貼っただけでサーバーが静かになった！');
+              } else {
+                AudioEngine.damage();
+                triggerShake();
+                state.mental -= 15;
+                updateHUD();
+                switchScreen('map');
+                showToast('技術力不足！本番DBをロックしかけて冷や汗をかいた…');
+              }
+            }
+          },
+          {
+            label: '離れる',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+
+    case 'consultant':
+      if (state.flags.defeatedConsultant) {
+        showEventModal({
+          icon: '🕶️',
+          role: '論破された外資系コンサル',
+          title: 'アジャイルおじさん（沈黙中）',
+          text: '「……エビデンスベースでのアサインメント最適化を……検討します……」\n横文字を封印されておとなしくなっている。',
+          choices: [{ label: '立ち去る', action: () => switchScreen('map') }]
+        });
+      } else {
+        showEventModal({
+          icon: '🕶️',
+          role: '2次請け・意識高い系コンサル',
+          title: 'サカモト（横文字連発マン）',
+          text: '「ヘイ！5次請けくん！明日のスプリントレビューまでにアジャイルにピボットして、フルスクラッチでUXをドラスティックに改善しようよ！コミットできるよね？」',
+          choices: [
+            {
+              label: '⚔️ 論破バトルに挑む！「日本語で要件定義を出してください」',
+              style: 'danger',
+              action: () => startBattle('consultant')
+            },
+            {
+              label: '🏃 聞こえないフリをして逃げる (メンタル -10)',
+              action: () => {
+                state.mental -= 10;
+                AudioEngine.damage();
+                updateHUD();
+                switchScreen('map');
+                setMiniLog('横文字のシャワーを浴びてメンタルが削られた…。');
+              }
+            }
+          ]
+        });
+      }
+      break;
+
+    case 'leader':
+      if (state.flags.defeatedLeader) {
+        showEventModal({
+          icon: '👔',
+          role: '改心した3次請けリーダー',
+          title: 'サトウリーダー',
+          text: '「すまなかった……俺も上からの圧力に負けて勤怠改ざんを指示していた。この録音データを持って、クロダPMの目を覚ましてくれ！」',
+          choices: [{ label: 'うなずく', action: () => switchScreen('map') }]
+        });
+      } else {
+        showEventModal({
+          icon: '👔',
+          role: '3次請け・板挟みリーダー',
+          title: 'サトウリーダー',
+          text: '「おい、5次請け！今月の稼働時間がもう240時間超えてるぞ？契約上マズいから、タイムカードは『毎日定時退社』で打ち直しておいてくれ！いいな？」',
+          choices: [
+            {
+              label: '⚔️ 論破バトルに挑む！「それは労働基準法違反です！」',
+              style: 'danger',
+              action: () => startBattle('leader')
+            },
+            {
+              label: '後回しにする',
+              action: () => switchScreen('map')
+            }
+          ]
+        });
+      }
+      break;
+
+    case 'pm_boss':
+      showEventModal({
+        icon: '👹',
+        role: '元請けプロパー・炎上の元凶',
+        title: 'クロダPM（デスマーチ創造主）',
+        text: `「ほう、末端の5次請けが俺の席に何の用だ？\n納期は絶対だ！契約？下請法？そんなものは気合で乗り切れ！\nお前も今日から泊まり込みでコーディングしろ！」\n\n（現在の所持証拠数: ${state.evidence.length} / 4）`,
+        choices: [
+          {
+            label: '⚔️ 最終決戦！全証拠を突きつけてクロダPMを論破する！',
+            style: 'danger',
+            action: () => startBattle('pm_boss')
+          },
+          {
+            label: '一旦戦略的撤退をする',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+
+    case 'exit_door':
+      showEventModal({
+        icon: '🚪',
+        role: 'ビルの非常階段',
+        title: '深夜の脱出口',
+        text: `冷たい夜風が隙間から吹き込んでいる。この扉を開ければ、地獄の客先常駐から抜け出せる。\n\n現在の状況：\n・集めた証拠品: ${state.evidence.length} / 4 個\n・退職届の所持: ${state.items.resignation > 0 ? 'あり' : 'なし'}\n・技術力: Lv.${state.tech}`,
+        choices: [
+          {
+            label: '🌅 案件を脱出する！（現在の成果でエンディングへ）',
+            style: 'primary',
+            action: () => evaluateEscapeEnding()
+          },
+          {
+            label: 'まだやり残したことがある（フロアに戻る）',
+            action: () => switchScreen('map')
+          }
+        ]
+      });
+      break;
+  }
+}
+
+// --- 論破・メンタルバトルシステム ---
+const ENEMY_DATA = {
+  consultant: {
+    id: 'consultant',
+    tag: '2次請け・意識高い系コンサル',
+    name: 'サカモト',
+    icon: '🕶️',
+    maxHp: 80,
+    atk: 16,
+    quote: '「バッファ？リスクヘッジ？そんなのコミットメントが足りないだけだよ！」',
+    winText: '「ぐぬぬ……WBSと要件定義書の不備を突かれるとは……！」',
+    reward: () => {
+      state.flags.defeatedConsultant = true;
+      state.tech += 1;
+      showToast('💻 コンサルを論破し技術力がLvUP！');
+    }
+  },
+  leader: {
+    id: 'leader',
+    tag: '3次請け・勤怠改ざんリーダー',
+    name: 'サトウリーダー',
+    icon: '👔',
+    maxHp: 100,
+    atk: 20,
+    quote: '「みんなサービス残業してるんだ！お前だけ特別扱いはできない！」',
+    winText: '「すまない……俺が間違っていた。勤怠改ざんの録音データを渡すよ……」',
+    reward: () => {
+      state.flags.defeatedLeader = true;
+      grantEvidence('kintai_falsify');
+    }
+  },
+  pm_boss: {
+    id: 'pm_boss',
+    tag: '元請けプロパー・最終ボス',
+    name: 'クロダPM',
+    icon: '👹',
+    maxHp: 180,
+    atk: 26,
+    quote: '「5次請け風情が口答えするな！追加機能50個を明日までに作れ！」',
+    winText: '「ば、馬鹿な……！下請法違反と偽装請負の証拠をすべて握られているだと……！？」',
+    reward: () => {
+      triggerEnding('hero_whistleblower');
+    }
+  }
+};
+
+let currentBattle = null;
+
+function startBattle(enemyKey) {
+  const base = ENEMY_DATA[enemyKey];
+  currentBattle = {
+    ...base,
+    hp: base.maxHp
+  };
+
+  document.getElementById('battle-enemy-tag').textContent = currentBattle.tag;
+  document.getElementById('battle-enemy-name').textContent = currentBattle.name;
+  document.getElementById('battle-enemy-icon').textContent = currentBattle.icon;
+  document.getElementById('battle-enemy-quote').textContent = currentBattle.quote;
+  document.getElementById('battle-log').innerHTML = `> ${currentBattle.name} が無茶振りを仕掛けてきた！`;
+
+  updateBattleUI();
+  switchScreen('battle');
+}
+
+function updateBattleUI() {
+  if (!currentBattle) return;
+  const pct = Math.max(0, (currentBattle.hp / currentBattle.maxHp) * 100);
+  document.getElementById('battle-enemy-hp-text').textContent = `無理難題HP: ${Math.max(0, currentBattle.hp)}/${currentBattle.maxHp}`;
+  document.getElementById('battle-enemy-bar').style.width = `${pct}%`;
+
+  const cmdBox = document.getElementById('battle-commands');
+  cmdBox.innerHTML = '';
+
+  const commands = [
+    {
+      label: `📊 技術的負債を指摘 (威力:${25 + state.tech * 10})`,
+      style: 'bg-cyan-900/90 border-cyan-500 text-cyan-100',
+      fn: () => executePlayerTurn('tech')
+    },
+    {
+      label: `📁 証拠を突きつける (所持:${state.evidence.length}個)`,
+      style: 'bg-amber-900/90 border-amber-500 text-amber-100',
+      fn: () => executePlayerTurn('evidence')
+    },
+    {
+      label: `🥤 レッドブルで回復 (残:${state.items.redbull})`,
+      style: 'bg-emerald-900/90 border-emerald-500 text-emerald-100',
+      fn: () => executePlayerTurn('heal')
+    },
+    {
+      label: `🏃 定時退社宣言で撤退`,
+      style: 'bg-slate-800 border-slate-600 text-slate-300',
+      fn: () => {
+        AudioEngine.select();
+        switchScreen('map');
+        setMiniLog('「お先に失礼します！」と叫んでバトルから離脱した。');
+      }
+    }
+  ];
+
+  commands.forEach(c => {
+    const b = document.createElement('button');
+    b.className = `p-2.5 rounded-xl border text-xs font-bold shadow active:scale-95 transition ${c.style}`;
+    b.textContent = c.label;
+    b.onclick = c.fn;
+    cmdBox.appendChild(b);
+  });
+}
+
+function appendBattleLog(text) {
+  const log = document.getElementById('battle-log');
+  log.innerHTML += `<br>> ${text}`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function executePlayerTurn(type) {
+  if (!currentBattle) return;
+
+  if (type === 'tech') {
+    const dmg = 25 + state.tech * 10;
+    currentBattle.hp -= dmg;
+    AudioEngine.confirm();
+    appendBattleLog(`仕様の矛盾と技術的負債を論理的に指摘！ ${dmg} の論破ダメージ！`);
+  } else if (type === 'evidence') {
+    if (state.evidence.length === 0) {
+      AudioEngine.damage();
+      appendBattleLog('しかし提示できる証拠を1つも持っていない！');
+    } else {
+      const dmg = state.evidence.length * 32;
+      currentBattle.hp -= dmg;
+      AudioEngine.getEvidence();
+      appendBattleLog(`集めた${state.evidence.length}個の証拠を叩きつけた！クリティカル ${dmg} ダメージ！`);
+    }
+  } else if (type === 'heal') {
+    if (state.items.redbull > 0) {
+      state.items.redbull -= 1;
+      state.mental = Math.min(state.maxMental, state.mental + 40);
+      state.stamina = Math.min(state.maxStamina, state.stamina + 30);
+      AudioEngine.heal();
+      updateHUD();
+      appendBattleLog('レッドブルを一気飲み！メンタルと体力が大幅に回復した！');
+    } else {
+      AudioEngine.damage();
+      appendBattleLog('レッドブルの在庫が切れている！');
+    }
+  }
+
+  updateBattleUI();
+
+  // 勝利判定
+  if (currentBattle.hp <= 0) {
+    appendBattleLog(currentBattle.winText);
+    const rewardFn = currentBattle.reward;
+    setTimeout(() => {
+      if (currentBattle.id !== 'pm_boss') {
+        switchScreen('map');
+      }
+      rewardFn();
+      updateHUD();
+      saveToLocalStorage(false);
+    }, 1100);
+    return;
+  }
+
+  // 敵の反撃ターン
+  setTimeout(() => {
+    if (state.screen !== 'battle') return;
+    const enemyDmg = Math.max(8, currentBattle.atk - state.tech * 2);
+    state.mental -= enemyDmg;
+    state.stamina -= 5;
+    AudioEngine.damage();
+    triggerShake();
+    appendBattleLog(`${currentBattle.name}の無茶振り攻撃！「責任感がないのか！」メンタルに ${enemyDmg} ダメージ！`);
+    updateHUD();
+  }, 450);
+}
+
+// --- マルチエンディング判定 ---
+function evaluateEscapeEnding() {
+  if (state.evidence.length >= 3) {
+    triggerEnding('hero_whistleblower');
+  } else if (state.items.resignation > 0 && state.tech >= 2) {
+    triggerEnding('white_company');
+  } else if (state.overtime >= 60) {
+    triggerEnding('dark_pm');
+  } else {
+    triggerEnding('normal_escape');
+  }
+}
+
+const ENDINGS = {
+  hero_whistleblower: {
+    badge: 'TRUE END // 労働基準監督署＆本社通報',
+    badgeClass: 'bg-amber-950 text-amber-300 border-amber-500',
+    icon: '🏆',
+    title: '案件爆破！伝説のホワイト生還エンド',
+    desc: 'あなたは収集した偽装請負・勤怠改ざん・仕様隠蔽の動かぬ証拠を、自社社長と労働基準監督署へ一斉提出した！\n\n翌日、元請けクロダPMは更迭され、不当な多重下請け契約は即時解除。あなたは特別報奨金と有給休暇を勝ち取り、フルリモート・フレックスの超ホワイト自社開発企業へ華麗に転職を果たした！'
+  },
+  white_company: {
+    badge: 'GOOD END // 華麗なるキャリアアップ',
+    badgeClass: 'bg-emerald-950 text-emerald-300 border-emerald-500',
+    icon: '🌅',
+    title: '退職届を叩きつけホワイト転職エンド',
+    desc: '先輩から託された「退職届」を3次請けリーダーのデスクに置き、あなたは非常階段から朝日を浴びて脱出した！\n\n炎上現場で鍛え抜かれた高い技術力が評価され、年収150万円UPでホワイト企業への転職に成功。もう二度と5次請けには戻らない。'
+  },
+  normal_escape: {
+    badge: 'NORMAL END // とりあえず生還',
+    badgeClass: 'bg-cyan-950 text-cyan-300 border-cyan-500',
+    icon: '🚶',
+    title: '現場離脱・命あっての物種エンド',
+    desc: 'これ以上ここにいたら心が壊れる——そう悟ったあなたは、非常階段から静かに現場を後にした。\n\n証拠は十分に集めきれなかったが、あなたのメンタルと命は無事だ。まずはゆっくり泥のように眠ろう。'
+  },
+  dark_pm: {
+    badge: 'BAD END // 闇落ち・新たな怪物',
+    badgeClass: 'bg-purple-950 text-purple-300 border-purple-500',
+    icon: '👹',
+    title: 'ミイラ取りがミイラに…次期炎上PMエンド',
+    desc: '長時間残業の末、あなたの脳内物質は完全にバグってしまった。\n\n「なんだ、気合を入れれば24時間働けるじゃないか！」\n気づけばあなたはクロダPMの後任に抜擢され、新たな6次請けエンジニアに無茶振りを始めるのだった……。'
+  },
+  mental_break: {
+    badge: 'GAME OVER // メンタルブレイク',
+    badgeClass: 'bg-red-950 text-red-300 border-red-500',
+    icon: '💥',
+    title: 'Slack通知音PTSD発症エンド',
+    desc: '無茶振りと責任転嫁の連続に、ついにメンタルが限界を迎えた。\nあなたはPCの前で静かに意識を手放し、翌朝から音信不通となった……。'
+  },
+  karoshi: {
+    badge: 'GAME OVER // 体力限界',
+    badgeClass: 'bg-red-950 text-red-300 border-red-500',
+    icon: '🚑',
+    title: '深夜のオフィスで救急搬送エンド',
+    desc: 'エナジードリンクの効き目が切れた瞬間、あなたはサーバー室の前で倒れ込んだ。\n救急車のサイレンが深夜のオフィス街に響き渡る……。'
+  }
+};
+
+function triggerEnding(endKey) {
+  const end = ENDINGS[endKey] || ENDINGS.normal_escape;
+  document.getElementById('ending-badge').textContent = end.badge;
+  document.getElementById('ending-badge').className = `mb-2 px-3 py-1 rounded-full text-xs font-pixel font-bold border ${end.badgeClass}`;
+  document.getElementById('ending-icon').textContent = end.icon;
+  document.getElementById('ending-title').textContent = end.title;
+  document.getElementById('ending-desc').textContent = end.desc;
+  document.getElementById('ending-stats').textContent =
+    `最終結果: 証拠 ${state.evidence.length}/4個 | 技術力 Lv.${state.tech} | 残業 ${state.overtime}h`;
+
+  switchScreen('ending');
+}
+
+// --- 所持品モーダル ---
+function openInventoryModal() {
+  AudioEngine.select();
+  const evList = document.getElementById('inv-evidence-list');
+  evList.innerHTML = '';
+
+  if (state.evidence.length === 0) {
+    evList.innerHTML = '<div class="text-slate-500 bg-slate-950 p-2.5 rounded-lg">まだ証拠を集めていません。デスクやサーバー室を調査しよう。</div>';
+  } else {
+    state.evidence.forEach(id => {
+      const ev = EVIDENCE_MASTER[id];
+      evList.innerHTML += `
+        <div class="bg-slate-950 border border-rose-900/60 p-2.5 rounded-lg">
+          <div class="font-bold text-rose-300">✅ ${ev.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${ev.desc}</div>
+        </div>
+      `;
+    });
+  }
+
+  const itemList = document.getElementById('inv-item-list');
+  itemList.innerHTML = '';
+
+  // レッドブル
+  itemList.innerHTML += `
+    <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-lg flex items-center justify-between">
+      <div>
+        <div class="font-bold text-cyan-300">🥤 レッドブル (所持: ${state.items.redbull}本)</div>
+        <div class="text-[11px] text-slate-400">体力+35 / メンタル+25 回復</div>
+      </div>
+      <button onclick="useRedbullFromMenu()" ${state.items.redbull <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs ${state.items.redbull > 0 ? 'bg-cyan-700 text-white' : 'bg-slate-800 text-slate-600'}">
+        飲む
+      </button>
+    </div>
+  `;
+
+  // 退職届
+  itemList.innerHTML += `
+    <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-lg">
+      <div class="font-bold text-amber-300">📄 退職届 (所持: ${state.items.resignation}枚)</div>
+      <div class="text-[11px] text-slate-400">${state.items.resignation > 0 ? 'いつでも提出可能。非常階段からの脱出時に強力な切り札になる。' : '未所持（疲弊した先輩が持っているかも？）'}</div>
+    </div>
+  `;
+
+  document.getElementById('modal-inventory').classList.remove('hidden');
+}
+
+function useRedbullFromMenu() {
+  if (state.items.redbull <= 0) return;
+  state.items.redbull -= 1;
+  state.stamina = Math.min(state.maxStamina, state.stamina + 35);
+  state.mental = Math.min(state.maxMental, state.mental + 25);
+  AudioEngine.heal();
+  updateHUD();
+  openInventoryModal();
+  showToast('レッドブルを飲んで気力を取り戻した！');
+}
+
+function closeInventoryModal() {
+  AudioEngine.select();
+  document.getElementById('modal-inventory').classList.add('hidden');
+}
+
+// ============================================================================
+// ローカル保存ファイル (.JSON) ＆ LocalStorage セーブ・ロード機能
+// ============================================================================
+const STORAGE_KEY = 'death_march_escape_save_v1';
+
+function openSaveModal() {
+  AudioEngine.select();
+  document.getElementById('save-feedback').textContent = '';
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      document.getElementById('modal-local-date').textContent = parsed.savedAt || '保存済み';
+    } catch (e) {}
+  } else {
+    document.getElementById('modal-local-date').textContent = 'データなし';
+  }
+  document.getElementById('modal-save').classList.remove('hidden');
+}
+
+function closeSaveModal() {
+  AudioEngine.select();
+  document.getElementById('modal-save').classList.add('hidden');
+}
+
+function saveToLocalStorage(showMsg = true) {
+  try {
+    const payload = {
+      version: 1,
+      savedAt: new Date().toLocaleString('ja-JP'),
+      state: state
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    if (showMsg) {
+      AudioEngine.confirm();
+      document.getElementById('save-feedback').textContent = `✅ ブラウザにセーブしました (${payload.savedAt})`;
+      document.getElementById('modal-local-date').textContent = payload.savedAt;
+    }
+    checkLocalSaveAvailability();
+  } catch (err) {
+    if (showMsg) {
+      document.getElementById('save-feedback').textContent = '❌ セーブに失敗しました';
+    }
+  }
+}
+
+function loadFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      showToast('保存されたデータが見つかりません');
+      return;
+    }
+    const payload = JSON.parse(raw);
+    if (payload && payload.state) {
+      state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...payload.state };
+      AudioEngine.confirm();
+      closeSaveModal();
+      updateHUD();
+      switchScreen('map');
+      showToast(`📂 セーブデータを復元しました (${payload.savedAt || ''})`);
+      setMiniLog('セーブデータから現場に復帰した。');
+    }
+  } catch (err) {
+    showToast('セーブデータの読み込みに失敗しました');
+  }
+}
+
+// ローカル保存ファイル (.json) ダウンロード書き出し
+function exportSaveFile() {
+  try {
+    const payload = {
+      gameTitle: 'デスマーチ・エスケープ ～5次請けエンジニアの逆襲～',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state: state
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    a.href = url;
+    a.download = `deathmarch_save_${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    AudioEngine.confirm();
+    document.getElementById('save-feedback').textContent = '📁 ローカルファイル(.json)を書き出しました！';
+    showToast('📁 セーブファイルをダウンロードしました');
+  } catch (e) {
+    document.getElementById('save-feedback').textContent = '❌ ファイルの書き出しに失敗しました';
+  }
+}
+
+// ローカル保存ファイル (.json) 読み込みトリガー
+function triggerFileImport() {
+  AudioEngine.select();
+  const input = document.getElementById('file-import-input');
+  input.value = '';
+  input.click();
+}
+
+function importSaveFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const loadedState = parsed.state ? parsed.state : parsed;
+      if (!loadedState || typeof loadedState.mental !== 'number' || !loadedState.player) {
+        throw new Error('Invalid save format');
+      }
+      state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...loadedState };
+      saveToLocalStorage(false);
+      AudioEngine.confirm();
+      closeSaveModal();
+      updateHUD();
+      switchScreen('map');
+      showToast(`📂 「${file.name}」からデータを復元しました！`);
+      setMiniLog(`ローカルファイル(${file.name})のロードに成功！`);
+    } catch (err) {
+      AudioEngine.damage();
+      showToast('❌ 無効なセーブファイル形式です');
+      const fb = document.getElementById('save-feedback');
+      if (fb) fb.textContent = '❌ 正しいセーブJSONファイルを選択してください';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function checkLocalSaveAvailability() {
+  const btn = document.getElementById('btn-continue-local');
+  if (localStorage.getItem(STORAGE_KEY)) {
+    btn.classList.remove('hidden');
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+// --- ゲーム開始・初期化 ---
+function startNewGame() {
+  AudioEngine.confirm();
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  updateHUD();
+  switchScreen('map');
+  saveToLocalStorage(false);
+  setMiniLog('深夜23:40... 5次請けエンジニアの長い夜が始まった。');
+}
+
+function returnToTitle() {
+  AudioEngine.select();
+  checkLocalSaveAvailability();
+  switchScreen('title');
+}
+
+window.onload = () => {
+  checkLocalSaveAvailability();
+  updateHUD();
+  resizeCanvas();
+};
+</script>
+</body>
+</html>
