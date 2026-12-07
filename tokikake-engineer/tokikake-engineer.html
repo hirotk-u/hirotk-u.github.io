@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Dots&display=swap" rel="stylesheet">
+<title>時駆けエンジニア</title>
+<style>
+:root{--bg:#0d1117;--panel:#161c26;--panel2:#1e2736;--ink:#e8edf5;--sub:#9fb0c7;--accent:#38b6c9;--accent2:#e8a13a;--line:#2c3a52;--good:#3ec97e}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#05070b;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+button{min-height:40px;cursor:pointer;font-family:inherit}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+/* Title — everything fits in one screen, no scrolling */
+#titleScreen{height:100dvh;max-height:100dvh;overflow:hidden;padding:10px 16px calc(58px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.titleLogo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 14px;background:radial-gradient(ellipse 90% 62% at 50% 50%,rgba(3,6,12,.72) 0%,rgba(3,6,12,.38) 55%,rgba(3,6,12,0) 100%)}
+#titleScreen .kicker{margin:0 0 10px;color:var(--accent2);font-weight:400;font-size:13px;letter-spacing:.42em;text-indent:.42em;font-family:"DotGothic16","Zen Dots","Hiragino Kaku Gothic ProN",sans-serif;text-shadow:0 0 10px rgba(232,161,58,.5)}
+#titleScreen h1{position:relative;width:100%;font-family:"DotGothic16","Zen Dots","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;font-weight:400;font-size:clamp(46px,13.5vw,62px);line-height:1.28;margin:0;letter-spacing:.08em;color:#f2f7ff;text-shadow:0 0 6px rgba(232,240,255,.65),0 0 22px rgba(56,182,201,.55),0 0 46px rgba(56,182,201,.3),3px 3px 0 rgba(3,10,16,.85)}
+#titleScreen h1 span{color:var(--accent)}
+#titleScreen h1::before,#titleScreen h1::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;opacity:0;white-space:pre;text-align:center}
+#titleScreen h1::before{color:var(--accent);clip-path:inset(0 0 52% 0)}
+#titleScreen h1::after{color:var(--accent2);clip-path:inset(52% 0 0 0)}
+#titleScreen h1::before{animation:titleGlitchA 3.6s steps(1) infinite}
+#titleScreen h1::after{animation:titleGlitchB 3.6s steps(1) infinite}
+@keyframes titleGlitchA{0%,84%{opacity:0;transform:translate(0,0)}86%{opacity:.85;transform:translate(3px,0)}90%{opacity:.85;transform:translate(-2px,0)}94%,100%{opacity:0;transform:translate(0,0)}}
+@keyframes titleGlitchB{0%,84%{opacity:0;transform:translate(0,0)}86%{opacity:.85;transform:translate(-3px,0)}90%{opacity:.85;transform:translate(2px,0)}94%,100%{opacity:0;transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){#titleScreen h1::before,#titleScreen h1::after{animation:none}}
+.heroImg{width:100%;aspect-ratio:4/3.4;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line)}
+.titleArtWrap{position:relative;flex:1 1 auto;min-height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.titleArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.titleArtWrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.storyText{font-size:15.5px;line-height:1.95;margin:0;color:var(--ink)}
+.btn{display:block;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:15px;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04222a}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.gold{background:var(--accent2);border-color:var(--accent2);color:#2a1a02}
+.menuMain{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.menuSub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:0 0 auto}
+.menuSub .btn{padding:9px 4px;font-size:13.5px}
+.bgmHint{display:none;margin:0;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent2);flex:0 0 auto}
+.smallNote{font-size:12px;color:var(--sub);line-height:1.7}
+#titleScreen .smallNote{font-size:11px;line-height:1.5;text-align:center;flex:0 0 auto}
+@media (max-height:680px){
+#titleScreen{gap:6px;padding-top:8px}
+.btn{padding:9px;font-size:14px}
+.menuSub .btn{padding:7px 4px;font-size:13px}
+.titleArtWrap{min-height:130px}
+}
+@media (max-height:560px){
+#titleScreen{gap:5px}
+#titleScreen h1{font-size:38px}
+#titleScreen .kicker{font-size:11px;margin-bottom:6px}
+.titleArtWrap{min-height:96px}
+#titleScreen .smallNote{display:none}
+}
+/* Character page (in modal) : photo + name grid, detail on tap */
+#charDetail{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-bottom:12px}
+.charDetailTop{background:#000}
+.charDetailTop img{width:100%;height:46dvh;max-height:420px;min-height:220px;object-fit:cover;object-position:top center;display:block}
+.charDetailBottom{padding:13px 14px 15px}
+.charDetailBottom b{font-size:18px;display:block;line-height:1.35}
+.charDetailBottom .role{color:var(--accent);font-size:12.5px;font-weight:700;display:block;margin-top:4px;line-height:1.5}
+.charDetailBottom p{margin:8px 0 0;font-size:14px;color:var(--ink);line-height:1.8}
+.charHint{font-size:11.5px;color:var(--sub);text-align:center;margin:0 0 10px;line-height:1.5}
+#charGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.charCard{padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);overflow:hidden;text-align:center;display:block;width:100%}
+.charCard img{width:100%;aspect-ratio:4/3.6;object-fit:cover;object-position:top;display:block}
+.charCard span{display:block;padding:8px 6px 9px;font-size:13.5px;font-weight:700;line-height:1.3}
+.charCard.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.charCard:active{border-color:var(--accent)}
+.setRow{display:flex;gap:8px;margin:10px 0 4px}
+.setRow .btn{flex:1;padding:10px 4px;font-size:13.5px}
+.setRow .btn.on{background:var(--accent);color:#04222a;border-color:var(--accent)}
+.volRow{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13.5px;font-weight:700}
+.volRow input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+.volRow .volVal{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+/* Game */
+#gameScreen{display:none;flex-direction:column;height:100dvh}
+#stage{position:relative;flex:0 0 52dvh;background:#000;overflow:hidden}
+#stageImg{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:opacity.35s}
+#stageImg.fade{opacity:0}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;pointer-events:none}
+.chip{background:rgba(5,10,18,.78);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+#loopChip{color:#ffd98a}
+#toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#toolbar button{border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:13px;padding:8px 4px;font-weight:700}
+#toolbar button.on{background:var(--accent);color:#04222a;border-color:var(--accent)}
+#textArea{flex:1;display:flex;flex-direction:column;padding:14px 16px 10px;background:linear-gradient(180deg,#131a28,#0d1117);cursor:pointer;user-select:none}
+#who{font-size:14px;font-weight:800;color:var(--accent);min-height:20px;letter-spacing:.03em}
+#who.heroine{color:#f2b8c6}#who.system{color:var(--accent2)}
+#text{font-size:16.5px;line-height:1.95;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+#nextMark{margin-top:auto;text-align:right;color:var(--sub);font-size:12px;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+#clueBar{font-size:12px;color:#ffd98a;padding:0 16px 10px;background:#0d1117;min-height:18px}
+/* Choices : shown as an overlay in the CENTER of the screen (phone and PC
+   alike), on top of the dimmed stage and text. No choice is pre-selected or
+   focused when they appear. The stage and buttons keep their normal size:
+   when there are more choices than the screen can hold, the overlay scrolls
+   instead of shrinking anything (the auto top/bottom margins centre the
+   group when it fits and collapse to 0 when it overflows). */
+#choices{display:none;position:fixed;inset:0;z-index:45;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--cgap,12px);padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(3,6,10,.62);overflow-x:hidden;overflow-y:auto;--cfs:15.5px;--cpad:15px;--cgap:12px;--clh:1.6}
+#choices button{flex:0 0 auto;width:100%;max-width:520px;min-height:0;padding:var(--cpad) 16px;border-radius:12px;border:1px solid var(--accent);background:#0f2a33;color:var(--ink);font-size:var(--cfs);text-align:center;line-height:var(--clh);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#choices button:first-child{margin-top:auto}
+#choices button:last-child{margin-bottom:auto}
+#choices button:active{background:var(--accent);color:#04222a}
+/* Modals */
+.modal{display:none;position:fixed;inset:0;background:rgba(3,6,10,.82);z-index:50;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:480px;max-height:calc(86dvh - 56px);overflow-y:auto;border-radius:18px;padding:18px 16px 28px;border:2px solid var(--accent);margin:0 10px calc(50px + env(safe-area-inset-bottom))}
+.sheet h2{margin:2px 0 12px;font-size:19px}
+.sheet.closeBtn{width:100%;margin-top:14px}
+.logItem{border-bottom:1px solid var(--line);padding:9px 2px;font-size:14px;line-height:1.7}
+.logItem b{color:var(--accent);display:block;font-size:12px}
+.flowNode{width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px;line-height:1.5}
+.flowNode small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.flowNode.locked{opacity:.55;color:var(--sub)}
+.flowNode.current{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+.flowGroup{font-size:12px;color:var(--accent);font-weight:800;margin:16px 0 8px;letter-spacing:.06em}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(10,20,30,.94);border:1px solid var(--accent2);color:#ffd98a;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;display:none;z-index:80;white-space:nowrap}
+#endScreen{display:none;padding:30px 20px calc(88px + env(safe-area-inset-bottom));text-align:center;flex-direction:column;gap:14px}
+#endScreen h2{font-size:26px;margin:8px 0}
+#endScreen p{line-height:2;color:var(--sub);font-size:15px;text-align:left}
+/* ===== PC・タブレット（広い画面）向けレイアウト =====
+   スマホ幅のまま細く表示されていた画面を、広い画面では大きく使う。
+   スマホ（狭い画面）のレイアウトは今まで通り変わらない。 */
+@media (min-width:820px){
+#app{max-width:1080px;border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 60px rgba(0,0,0,.55)}
+#titleScreen{padding:22px 40px 30px;gap:14px}
+#titleScreen h1{font-size:clamp(64px,6.2vw,96px)}
+#titleScreen .kicker{font-size:16px}
+.titleArtWrap{min-height:300px}
+.menuMain,.menuSub{width:100%;max-width:620px;margin-left:auto;margin-right:auto}
+.btn{padding:14px;font-size:17px}
+.menuSub .btn{padding:11px 4px;font-size:15px}
+#titleScreen .smallNote{font-size:12.5px;max-width:720px;margin-left:auto;margin-right:auto}
+#stage{flex-basis:58dvh}
+/* 縦長の立ち絵（3:4）を横長のステージで cover 表示すると顔だけが大きく
+   切り取られてしまうため、広い画面では全体を表示（contain）し、
+   余白には同じ画像をぼかして暗く敷いて埋める。--stagebg は表示中の
+   画像に合わせてスクリプト側で差し替える。 */
+#stage::before{content:"";position:absolute;inset:-48px;background-image:var(--stagebg,none);background-size:cover;background-position:top center;filter:blur(30px) brightness(.42) saturate(.75)}
+#stageImg{position:relative;z-index:1;object-fit:contain}
+#hud{z-index:2}
+#toolbar{gap:8px;padding:10px 14px}
+#toolbar button{font-size:14px;padding:10px 4px}
+#textArea{padding:20px 30px 14px}
+#who{font-size:15px}
+#text{font-size:19px;line-height:2}
+#clueBar{padding:0 30px 12px;font-size:13px}
+#choices{--cfs:17px;--cpad:16px;--cgap:14px}
+#choices button{max-width:560px}
+.modal{align-items:center}
+.sheet{max-width:720px;margin:0 16px;max-height:88dvh}
+#charGrid{grid-template-columns:repeat(4,1fr)}
+.charDetailTop img{height:52dvh;max-height:540px;object-fit:contain}
+#endScreen{max-width:780px;margin-left:auto;margin-right:auto;width:100%}
+#endScreen h2{font-size:32px}
+#endScreen p{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<section id="titleScreen">
+<div class="titleArtWrap"><img class="titleArt" src="assets/title-key.webp" alt="グリッチするモニターとサーバーラックの並ぶ暗いサーバールーム。砕け散りながら繰り返す光の輪が浮かぶ"><div class="titleLogo"><p class="kicker">SFビジュアルノベル</p>
+<h1 data-text="時駆け&#10;エンジニア">時駆け<br><span>エンジニア</span></h1></div></div>
+<div class="menuMain">
+<button class="btn primary" id="btnStart">▶ はじめから</button>
+<button class="btn gold" id="btnContinue">↩ つづきから（自動セーブ）</button>
+<button class="btn" id="btnLoadManual">💾 手動セーブから</button>
+</div>
+<div class="menuSub">
+<button class="btn" id="btnStory">📖 あらすじ</button>
+<button class="btn" id="btnChars">👥 キャラクター</button>
+<button class="btn" id="btnHow">⚙ 設定</button>
+</div>
+<p class="bgmHint" id="bgmHint">🎵 音楽は、画面を一度タップすると流れ始めます</p>
+<p class="smallNote">タップで文章送り。選択肢で物語が分岐します。進行は自動セーブされ、大事な場面ではゲーム中の「💾 保存」で手動セーブもできます（手動セーブは「はじめから」でも上書きされません）。</p>
+</section>
+
+<!-- GAME -->
+<section id="gameScreen">
+<div id="stage" style="--stagebg:url('assets/kenichi.jpg')">
+<img id="stageImg" src="assets/kenichi.jpg" alt="場面イラスト">
+<div id="hud"><span class="chip" id="dayChip">DAY 1</span><span class="chip" id="loopChip">LOOP 1</span></div>
+</div>
+<div id="toolbar">
+<button id="btnLog">📜 ログ</button>
+<button id="btnSkip">⏩ 早送り</button>
+<button id="btnChart">🗺 チャート</button>
+<button id="btnSaveManual">💾 保存</button>
+<button id="btnVoice">🔇 声 OFF</button>
+<button id="btnSound">🎵 音 ON</button>
+<button id="btnTitle">🏠 タイトル</button>
+</div>
+<div id="textArea">
+<div id="who"></div>
+<div id="text"></div>
+<div id="nextMark">▼ タップで進む</div>
+</div>
+<div id="clueBar"></div>
+<div id="choices"></div>
+</section>
+
+<!-- ENDING -->
+<section id="endScreen">
+<p style="color:var(--accent2);font-weight:800;letter-spacing:.1em;margin:0" id="endLabel">ENDING</p>
+<h2 id="endTitle"></h2>
+<img class="heroImg" id="endImg" src="assets/kenichi.jpg" alt="エンディングイラスト">
+<p id="endDesc"></p>
+<button class="btn primary" id="btnEndChart">🗺 チャートから別の場面へ</button>
+<button class="btn" id="btnEndTitle">タイトルに戻る</button>
+</section>
+</div>
+
+<!-- BACKLOG -->
+<div class="modal" id="logModal"><div class="sheet"><h2>バックログ</h2><div id="logList"></div><button class="btn closeBtn" data-close="logModal">閉じる</button></div></div>
+<!-- FLOWCHART -->
+<div class="modal" id="chartModal"><div class="sheet"><h2>フローチャート</h2><p class="smallNote">到達した場面は色付きで表示され、タップでその場面に戻れます。未到達の場面は伏せられています。</p><div id="chartList"></div><button class="btn closeBtn" data-close="chartModal">閉じる</button></div></div>
+<!-- CHARACTERS -->
+<div class="modal" id="charModal"><div class="sheet" id="charSheet"><h2>キャラクター</h2>
+<div id="charDetail"><div class="charDetailTop"><img id="charDetailImg" src="assets/kenichi.jpg" alt="佐藤健一"></div><div class="charDetailBottom"><b id="charDetailName">佐藤 健一（42）</b><span class="role" id="charDetailRole">主人公 ／ 4次請けSESエンジニア（インフラ・保守運用）</span><p id="charDetailDesc">温厚で事なかれ主義だが、困っている人は放っておけないお人好し。サーバの時刻異常をきっかけに、時間を巻き戻す力に目覚める。</p></div></div>
+<p class="charHint">写真か名前をタップすると、上の欄にそのキャラクターの紹介が表示されます</p>
+<div id="charGrid">
+<button class="charCard selected" data-img="assets/kenichi.jpg" data-name="佐藤 健一（42）" data-role="主人公 ／ 4次請けSESエンジニア（インフラ・保守運用）" data-desc="温厚で事なかれ主義だが、困っている人は放っておけないお人好し。サーバの時刻異常をきっかけに、時間を巻き戻す力に目覚める。"><img src="assets/kenichi.jpg" alt="佐藤健一"><span>佐藤健一</span></button>
+<button class="charCard" data-img="assets/haruna.jpg" data-name="白石 陽菜（23）" data-role="元請けSIer・新卒2年目 ／ テスト工程担当" data-desc="真面目で素直、少し天然。メモ帳を片手に走り回る、現場の癒やし系。再現テストに悩む中で健一と出会う。"><img src="assets/haruna.jpg" alt="白石陽菜"><span>白石陽菜</span></button>
+<button class="charCard" data-img="assets/reina.jpg" data-name="黒木 玲奈（28）" data-role="SESエンジニア ／ フロントエンド担当" data-desc="サバサバ系クールビューティー。実は重度のレトロゲーム・アニメ好きで、趣味の話になると早口で熱く語る。"><img src="assets/reina.jpg" alt="黒木玲奈"><span>黒木玲奈</span></button>
+<button class="charCard" data-img="assets/saori.jpg" data-name="橘 沙織（34）" data-role="元請け ／ プロジェクトマネージャー" data-desc="完璧主義のバリキャリPM。会議では厳しいが、私生活はポンコツで、深夜残業とコンビニ飯で限界寸前。"><img src="assets/saori.jpg" alt="橘沙織"><span>橘沙織</span></button>
+<button class="charCard" data-img="assets/misaki.jpg" data-name="藤原 美咲（38）" data-role="自社SES企業 ／ 営業担当（兼キャリアカウンセラー）" data-desc="面倒見の良い姉御肌。単価交渉から愚痴聞きまで、いつも健一を気にかける、誰より信頼する理解者。"><img src="assets/misaki.jpg" alt="藤原美咲"><span>藤原美咲</span></button>
+<button class="charCard" data-img="assets/masami.jpg" data-name="九条 雅美（43）" data-role="発注元・情報システム部 ／ 課長" data-desc="余裕と色気のあるミステリアスなベテラン。10年前の「CRONOS」障害を知る、同世代で一番話が通じる大人。"><img src="assets/masami.jpg" alt="九条雅美"><span>九条雅美</span></button>
+<button class="charCard" data-img="assets/liam.jpg" data-name="リアム・パーカー（32）" data-role="DX推進コンサルタント ／ テックリード（上位商流）" data-desc="カタカナ語を交えて場を明るく引っ張るムードメーカーで、効率化を主導する合理主義者。現場を知るにつれ考えを改めていく、健一のライバルであり、やがて共に戦う仲間。"><img src="assets/liam.jpg" alt="リアム・パーカー"><span>リアム・パーカー</span></button>
+<button class="charCard" data-img="assets/chen.jpg" data-name="陳 建明（チェン・ジエンミン）（54）" data-role="ベテランエンジニア ／ レガシーシステム・コアモジュール担当" data-desc="フロアの片隅で謎のコアモジュールを一人で抱える、寡黙な伝説級プログラマー。口数は少ないが言葉は核心を突く。ループの仕組みと時計のズレの関係を知る、真相の鍵を握る人物。"><img src="assets/chen.jpg" alt="陳建明"><span>陳 建明</span></button>
+</div>
+<button class="btn closeBtn" data-close="charModal">閉じる</button></div></div>
+<!-- NEW GAME CONFIRM -->
+<div class="modal" id="newModal"><div class="sheet"><h2>はじめから</h2><p class="smallNote" style="font-size:14px">最初から始めると、自動セーブ（「つづきから」のデータ）は上書きされます。<br>手動セーブは消えません。タイトル画面の「💾 手動セーブから」で、いつでも前の進行に戻れます。</p><button class="btn primary" id="btnNewConfirm">▶ 最初からはじめる</button><button class="btn closeBtn" data-close="newModal">やめる</button></div></div>
+<!-- TITLE CONFIRM -->
+<div class="modal" id="titleModal"><div class="sheet"><h2>タイトルに戻りますか？</h2><p class="smallNote" style="font-size:14px">今の進行は自動セーブされるので、タイトル画面の「つづきから」で続きを再開できます。<br>手動セーブもそのまま残ります。</p><button class="btn primary closeBtn" id="btnTitleCancel" data-close="titleModal">やめる（ゲームに戻る）</button><button class="btn" id="btnTitleConfirm">🏠 タイトルに戻る</button></div></div>
+<!-- STORY -->
+<div class="modal" id="storyModal"><div class="sheet"><h2>あらすじ</h2><p class="storyText">リリースまで5日。炎上プロジェクトの障害対応中、4次請けエンジニア佐藤健一（42）は時間を巻き戻す力を得る。同じ5日間をループし、5人の女性と出会いながら真因を探るSFタイムループ・ノベル。</p><button class="btn closeBtn" data-close="storyModal">閉じる</button></div></div>
+<!-- HOW -->
+<div class="modal" id="howModal"><div class="sheet"><h2>設定・遊び方</h2>
+<div class="setRow"><button class="btn" id="btnVoiceT">🔇 声 OFF</button><button class="btn" id="btnSoundT">🎵 音 ON</button></div>
+<div class="volRow"><span>🎵 BGM音量</span><input type="range" id="volRange" min="0" max="100" step="5" value="60"><span class="volVal" id="volVal">60%</span></div>
+<p class="smallNote" style="font-size:14px">・画面下のテキスト部分をタップすると文章が進みます。<br>・選択肢が出たら、行動を選んでください。選んだ行動で、誰かとの距離や、集まる手がかりが変わります（数値では表示されません）。<br>・「声」をONにすると、端末の音声合成でセリフを読み上げます（初期設定はOFF／マイクは使いません）。<br>・「音」をONにすると、場面に合わせてBGMが切り替わります（タイトル画面／通常勤務／ヒロインとの会話／問題発生時で、それぞれ違う曲が流れます）。BGMの音量は上のスライダーで調整できます。<br>・セーブは2種類あります。自動セーブ：進行に合わせて自動で保存され、「つづきから」で再開できます。手動セーブ：ゲーム画面の「💾 保存」を押した時点の進行を、自動セーブとは別に保存します。<br>・「はじめから」を選ぶと自動セーブは上書きされますが、手動セーブは上書きされません。タイトル画面の「💾 手動セーブから」で再開できます。<br>・パソコンで遊ぶときは、音声ファイル（MP3）をHTMLファイルと同じフォルダ、またはその中の「assets」フォルダに入れてください。曲名は元の名前（after_the_morning_rain.mp3 など）のままでも、自動で探して再生します。ブラウザの仕様で、画面を一度クリックするまでは音は鳴りません。<br>・フローチャートで到達済みの場面に戻れます。</p>
+<button class="btn closeBtn" data-close="howModal">閉じる</button></div></div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ DATA ============ */
+var IMG={kenichi:"assets/kenichi.jpg",haruna:"assets/haruna.jpg",reina:"assets/reina.jpg",saori:"assets/saori.jpg",misaki:"assets/misaki.jpg",misaki2:"assets/misaki2.jpg",misaki3:"assets/misaki3.jpg",masami:"assets/masami.jpg",masami2:"assets/masami2.jpg",masami3:"assets/masami3.jpg",liam:"assets/liam.jpg",liam2:"assets/liam2.jpg",liam3:"assets/liam3.jpg",chen:"assets/chen.jpg",chen2:"assets/chen2.jpg",chen3:"assets/chen3.jpg",chen4:"assets/chen4.jpg"};
+var NAMES={kenichi:"佐藤 健一",haruna:"白石 陽菜",reina:"黒木 玲奈",saori:"橘 沙織",misaki:"藤原 美咲",misaki2:"藤原 美咲",misaki3:"藤原 美咲",masami:"九条 雅美",masami2:"九条 雅美",masami3:"九条 雅美",liam:"リアム・パーカー",liam2:"リアム・パーカー",liam3:"リアム・パーカー",chen:"陳 建明",chen2:"陳 建明",chen3:"陳 建明",chen4:"陳 建明"};
+
+/* line: [imgKey, whoKey|""(narration)|"sys", text] */
+var SCENES={
+prologue:{title:"プロローグ① ― 5日目・本番障害",group:"プロローグ",day:"DAY 5",loop:"LOOP ―",lines:[
+["kenichi","","金曜、深夜。リリースを終えたばかりの基幹システム「AEGIS」が、悲鳴を上げた。"],
+["kenichi","sys","本番障害発生。受注データの二重登録、決済処理の不整合――影響範囲は拡大中。"],
+["kenichi","kenichi","（佐藤健一、42歳。4次請けSES、インフラ・保守運用担当。……5日間、燃え続けたプロジェクトの、最後の夜のはずだった）"],
+["saori","saori","「（電話越しに）佐藤さん、状況は……？　……ええ、分かってる。分かってるけど、もう声が……」"],
+["kenichi","","電話の向こうの沙織さんは、限界まで疲弊していた。フロア中が騒然とし、誰もが走り回っている。"],
+["kenichi","kenichi","「……おかしい。障害ログの時刻が、実時刻と数分ズレてる。……壁の時計と、モニターの時計も、合ってない」"],
+["kenichi","","ふと目をやったフロアの片隅では、陳さんが無言でモニターを見つめていた。騒ぎの外側で、何かを確かめるように、静かに。"],
+["kenichi","kenichi","「（時刻のズレ……これが、すべての始まりなんじゃ……）」"],
+["kenichi","","――だが、その違和感を追う前に、俺は混乱の波に飲み込まれた。"]
+],next:"prologue_collapse"},
+
+prologue_collapse:{title:"プロローグ② ― 崩壊と絶望",group:"プロローグ",day:"DAY 5",loop:"LOOP ―",lines:[
+["kenichi","","明け方。プロジェクト凍結の報せが届いた。リリースは失敗。関係各所への謝罪、再発防止、責任の所在――。"],
+["kenichi","kenichi","「（終わった。……いや、最初から“終わっていた”のかもしれない。どこかで、誰かが、止められたはずなのに）」"],
+["kenichi","","帰路。始発の電車で、俺はぼんやりと自問した。"],
+["kenichi","kenichi","「エンジニアにとって、プロジェクトって……何なんだろうな」"],
+["kenichi","","納期か。品質か。お金か。それとも――。答えの出ないまま、疲労が意識を落とした。"]
+],next:"prologue_rewind"},
+
+prologue_rewind:{title:"プロローグ③ ― 巻き戻し",group:"プロローグ",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","――目が覚めたのは、自宅のベッドの上だった。月曜の朝の光。"],
+["kenichi","kenichi","「……月曜？　スマホの日付も月曜。……金曜まで、確かに過ごしたはずなのに」"],
+["kenichi","","駅の電光掲示板も、車内ニュースも、すべて月曜の朝のもの。同じニュースキャスターが、同じ原稿を読んでいる。"],
+["kenichi","kenichi","「（夢……だったのか？　あの5日間は、全部？）」"],
+["kenichi","","オフィスに着く。淹れたてのコーヒー。……この味も、この香りも、確かに「さっき」味わったものだ。"],
+["kenichi","kenichi","「（……夢で片付けるには、細部が合いすぎる。確かめる方法は、一つだけだ）」"]
+],next:"ep1_check"},
+
+ep1_check:{title:"第1話① ― ループの確認",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","朝礼が始まった。進行も、会議室の張り紙も、同僚の「週末、競馬で負けた」の一言まで――すべて、記憶の通りだった。"],
+["kenichi","kenichi","「（やっぱりだ。……俺は、月曜の朝に巻き戻っている）」"],
+["kenichi","","俺は手帳を取り出し、最初のページに書き始めた。――「10/13 月曜。繰り返している？」"],
+["kenichi","kenichi","「（起点は月曜の朝9時。終点は、おそらく金曜のリリース。……この手帳が、俺の“手がかり帳”だ。証拠を集めて、今度こそ終わらせる）」"]
+],choices:[
+{label:"今日は様子を見る。夢と現実がどこまで重なるか、静かに確かめる",short:"様子を見る",to:"ep1_watch"},
+{label:"夢の通りに動いて試す。先回りして、小さな流れを変えてみる",short:"夢の通りに動いて試す",to:"ep1_test"}
+]},
+ep1_watch:{title:"第1話① ― 静かな観察",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","午前中、俺は黙って観察に徹した。10時の障害報告メール、10時半の問い合わせ電話――すべて、記憶と寸分違わず起きた。"],
+["kenichi","kenichi","「（確定だ。これは夢じゃない。……よし、やるしかない。5日間で、真因を掴む）」"]
+],next:"meet_liam"},
+ep1_test:{title:"第1話① ― 先回りの実験",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","午前中。記憶では、この後すぐ「資料の版が古い」と小騒ぎになる。俺は先回りして、最新版を共有フォルダに置いておいた。"],
+["kenichi","","――騒ぎは、起きなかった。代わりに同僚が「あれ、もう直ってる」と首を傾げている。"],
+["kenichi","kenichi","「（変えられる。未来は、少しなら動かせる。……なら、5日後の結末だって）」"]
+],next:"meet_liam"},
+
+meet_liam:{title:"第1話② ― キックオフ会議",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","午前11時。大会議室。AEGIS立て直しのキックオフが始まった。大型モニターには、発注元の雅美さんがオンラインで映っている。"],
+["saori","saori","「現状を整理します。二重登録障害はリハーサルで発生、再現条件は未特定。リリースは金曜、変更なし。――以上を前提に、今日から体制を組み直します」"],
+["masami2","masami","「（画面越しに）よろしくね、皆さん。……あら、佐藤さん。あなた、今日はずいぶん冴えた顔をしているわね。ふふ」"],
+["kenichi","kenichi","「（雅美さんの、あの含み笑い……。気のせいだと思いたい）」"],
+["saori","saori","「それと、今日からDX推進のコンサルとして、上位商流からリアム・パーカーさんが参画します」"],
+["liam2","liam","「ハイ、エブリワン！　リアムです。このプロジェクト、ポテンシャルは高い。あとはプロセスをアジャイルに回して、シナジーを最大化するだけです！」"],
+["kenichi","kenichi","「（……カタカナが多い。そして眩しい。……俺と正反対の人類だ）」"],
+["liam2","liam","「僕のKPIは三つ。障害対応フローの“見える化”、ナレッジの共有、そして――テスト工程の自動化です。再現テストのような属人作業は、仕組みで潰しましょう」"],
+["kenichi","kenichi","「（テストの自動化……。陽菜さんたちの再現テストが、仕組みで“潰される”？　――現場を知らない効率論は、危うい）」"],
+["liam2","liam","「佐藤さんですね？　インフラのキーパーソンと聞きました。ファイヤーファイティングから、プリベンションへ。……フフ、佐藤さんとは、いい議論ができそうです」"],
+["kenichi","kenichi","「気持ちは分かりますけどね、リアムさん。現場は今、火を消すので手一杯で……ドキュメントを書く時間があったら、まず直したいんですよ」"]
+],choices:[
+{label:"「正論だ。効率化の進め方を、具体的に聞かせてほしい」と前向きに応じる",short:"前向きに応じ、進め方を聞く",to:"liam_praise",aff:"saori",affv:1},
+{label:"「現場はカタカナじゃ回らない」と苦笑いで釘を刺す",short:"「カタカナじゃ回らない」と釘を刺す",to:"liam_clash",aff:"reina",affv:1}
+]},
+liam_praise:{title:"リアムと意気投合？",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["saori","saori","「……佐藤さんが前向きなんて珍しい。……ええ、その調子でお願い。効率化は、私も望むところよ」"],
+["liam2","liam","「グレート！　では早速、今日からデイリースタンドアップを。……佐藤さん、あなたとは良いケミストリーが生まれそうだ」"],
+["kenichi","kenichi","「（褒められたのか、巻き込まれたのか分からない。……だが、悪い気はしない）」"]
+],next:"meet_haruna"},
+liam_clash:{title:"リアムと火花",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["reina","reina","「……ぷっ。……ごめん、つい笑った。――その通りだと思う。現場は、足で回してる」"],
+["liam2","liam","「オウ……ストレートですね、黒木さん。……でも嫌いじゃないですよ、そういうの。リアルな声こそ、DXの出発点ですから」"],
+["kenichi","kenichi","「（言い返したつもりが、懐に入られた。……一筋縄ではいかない男だ）」"]
+],next:"meet_haruna"},
+
+meet_haruna:{title:"第1話③ ― テストルームの陽菜",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["haruna","","午後。テストルームで、二重登録の再現テストを担当する白石陽菜さんと、仕様書の確認で初対面した。"],
+["haruna","","結合テスト初日でフロアはざわついていた。小走りで近づいてきた陽菜さんは、俺の席の前でつまずき、抱えていた印刷したテスト仕様書の束――200件以上のテストケース――を床に散らばらせた。"],
+["kenichi","kenichi","「大丈夫？　……ほら、一緒に拾おう」"],
+["haruna","haruna","「はじめまして、白石です！　テスト工程を担当しています。……佐藤さん、よろしくお願いします！」"],
+["kenichi","","白石陽菜さん、23歳。元請けSIerの新卒2年目。真面目で素直、少し天然。メモ帳を片手に、現場を走り回っている。"],
+["kenichi","kenichi","「こちらこそ。……再現テスト、詰まってるって聞いたけど」"],
+["haruna","haruna","「はい……全然再現しなくて、私のやり方が悪いのかなって……。あ、でも佐藤さん、これ見てください」"],
+["haruna","haruna","「この仕様書の日付……サーバーの時計と、ズレてませんか？　あれ？　私の見間違いかな……」"],
+["kenichi","kenichi","「（――日付のズレ。前の5日間では、誰も気に留めなかった小さな違和感だ。……いや、俺も流していた）」"],
+["kenichi","sys","「テスト仕様書の日付ズレ」を手帳に記録した。"],
+["haruna","haruna","「気のせいかもしれませんけど……なんだか、胸がざわざわするんです。こういう小さいズレって」"]
+],choices:[
+{label:"「一緒に再現条件を洗い出そう」と声をかける",short:"一緒に再現条件を洗い出す",to:"haruna_help",aff:"haruna",affv:1},
+{label:"「気のせいじゃないと思う」とだけ言って席に戻る",to:"ep1_reina"}
+],clue:"spec_date"},
+haruna_help:{title:"陽菜と再現テスト",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["haruna","haruna","「えっ……いいんですか？　佐藤さんはインフラ担当なのに……」"],
+["kenichi","kenichi","「障害は担当の壁の向こう側で起きるもんだ。……再現手順、最初から見せて」"],
+["haruna","","2人で手順を追ううち、陽菜さんが小さく声を上げた。"],
+["haruna","haruna","「あれ……このバッチ、実行時刻が“0時をまたぐ”ケース、手順書にないです……！」"],
+["kenichi","kenichi","（日付をまたぐ実行……時刻ズレと組み合わさったら？　――手がかりになりそうだ）"],
+["kenichi","sys","「深夜バッチは日付をまたぐケースが未検証」を得た。"],
+["haruna","haruna","「佐藤さんって、怒らないんですね。前の現場の先輩は、質問するだけで怖くて……。……ありがとうございます、また相談してもいいですか？」"]
+],next:"ep1_reina",clue:"batch"},
+
+ep1_reina:{title:"第1話④ ― 昼休みの玲奈",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["reina","","昼休み。休憩スペースで、別会社SESのフロントエンド担当・黒木玲奈さんと、たまたま隣り合った。"],
+["reina","reina","「……黒木です。フロントエンド担当。……よろしく」"],
+["kenichi","","黒木玲奈、28歳。サバサバ系で事務的、近寄りがたいと評判の人。……だが、自販機の前で、俺は小さな違和感を覚えた。"],
+["kenichi","","彼女のポーチに付いていたのは、昔懐かしいレトロゲーム風のキーホルダー。仕事用の無機質な装いの中で、そこだけ妙に“素”だった。"],
+["reina","reina","「……何か？」"],
+["kenichi","kenichi","「いえ、なんでも。……（あれは、ただの飾りじゃない気がする。……今は、それだけだ）」"]
+],next:"ep1_misaki"},
+
+ep1_misaki:{title:"第1話⑤ ― 営業からの電話",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["misaki2","","夕方。自社営業の藤原美咲さんから電話が来た。"],
+["misaki2","misaki","「佐藤さーん、生きてる？　契約更新の見通し、元請けさんにそれとなく聞いといたよ」"],
+["kenichi","","藤原美咲、38歳。俺の所属SES企業の営業兼キャリアカウンセラー。面倒見のいい、姉御肌の人だ。"],
+["kenichi","","――その10分後。資料を届けるついでだと、美咲さん本人がフロアに現れた。"],
+["misaki2","misaki","「はい、契約まわりの資料。……それにしても佐藤さん、あんたは安く見られすぎ。あの障害対応の実績で、この単価はないよ」"],
+["kenichi","kenichi","「（単価……契約更新……。障害対応の裏で、俺の“立場”の戦いも続いているのか）」"],
+["misaki2","misaki","「ま、詳しくは今度ゆっくりね。……無理だけはしないでよ」"]
+],next:"ep1_chen"},
+
+ep1_chen:{title:"第1話⑥ ― サーバールームの陳",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["chen2","","夕方。ログ確認のためサーバルームに入ると、奥の席に陳さんがいた。レガシーシステムを抱えるベテランで、普段はほぼ無言の人だ。"],
+["kenichi","kenichi","「（陳建明さん、54歳。……挨拶しても、頷き一つ返ってこない）」"],
+["kenichi","","ログを追う途中、俺はモニターの隅の時計に目を留めた。――俺の腕時計と、数分ズレている。"],
+["kenichi","kenichi","「（まただ。……このズレ、前にも――）」"],
+["chen2","chen","「……気づいたか」"],
+["kenichi","kenichi","「……え？　陳さん、今……」"],
+["kenichi","","だが陳さんは、もうモニターに向き直っていた。それ以上、何も言わなかった。"],
+["kenichi","sys","「サーバールームの時刻ズレ」を手帳に記録した。"]
+],next:"ep1_saori",clue:"server_clock"},
+
+ep1_saori:{title:"第1話⑦ ― 残業と缶コーヒー",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["saori","","夜。残業中のフロアで、進捗報告を求められた。"],
+["saori","saori","「佐藤さん、報告は結論から。……再現テストの進捗は？　……そう。では明日、朝イチで中間報告を。以上よ」"],
+["kenichi","","相変わらず厳しい。……だが、席に戻ろうとした俺は、自分のデスクに温かい缶コーヒーが置かれていることに気づいた。"],
+["saori","saori","「……それ、私の分じゃないわよ。……ついでに買っただけ。……飲んだら、今日はもう帰りなさい」"],
+["kenichi","kenichi","「（……沙織さんなりの、気遣いか。……この人の厳しさは、それだけじゃないのかもしれない）」"]
+],next:"saori_receipt"},
+
+saori_receipt:{title:"第1話⑦-2 ― レシートの山",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["saori","","フロアを出ようとしたとき、沙織さんが落とした手帳に気づいた。拾い上げると、中からコンビニのレシートが、はらはらと何枚も落ちた。"],
+["kenichi","","拾い集めながら、目に入ってしまった。――3日連続、「おにぎり・栄養ドリンク」のみ。日付は、今日の分まで揃っている。"],
+["saori","saori","「……見た？　……それ、捨てといて。PMの、恥ずかしい裏側よ」"],
+["kenichi","kenichi","「（完璧なPMの、最初の“弱点”。……この人は、誰にも頼らずに、ここまで来たんだな）」"],
+["saori","saori","「……何よ、その顔。……同情は、いらないわよ」"]
+],next:"ep1_end"},
+
+ep1_end:{title:"第1話⑧ ― 手帳",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","","帰路――そして自宅。俺は手帳を開き、今日の証拠を整理した。"],
+["kenichi","kenichi","「（仕様書の日付ズレ。サーバールームの時刻ズレ。……どちらも“時間”にまつわる小さな綻びだ）」"],
+["kenichi","kenichi","「（明日は、どれを追う？　――この選択が、次の4日間を決める気がする）」"]
+],choices:[
+{label:"陽菜の仕様書のズレを確かめる",short:"陽菜の仕様書のズレを確かめる",to:"ep1_follow_haruna",aff:"haruna",affv:1},
+{label:"陳の言葉の意味を考える",short:"陳の言葉の意味を考える",to:"ep1_follow_chen"},
+{label:"リアムの自動化案を調べる",short:"リアムの自動化案を調べる",to:"ep1_follow_liam"}
+]},
+ep1_follow_haruna:{title:"第1話 ― 明日へのメモ（陽菜）",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","kenichi","「（決めた。明日の朝イチで、陽菜さんと仕様書を照合する。“気のせい”で終わらせない）」"],
+["kenichi","","手帳の「仕様書の日付ズレ」に大きく丸を付け、俺は眠りに就いた。――火曜の朝が、やってくる。"]
+],next:"haruna_vending"},
+ep1_follow_chen:{title:"第1話 ― 明日へのメモ（陳）",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","kenichi","「（『……気づいたか』――あの一言が、頭から離れない。陳さんは、何を知っている？　……サーバールームに通う理由を、作らないと）」"],
+["kenichi","","手帳の陳さんのページに「？」を書き、俺は眠りに就いた。――火曜の朝が、やってくる。"]
+],next:"haruna_vending"},
+ep1_follow_liam:{title:"第1話 ― 明日へのメモ（リアム）",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["kenichi","kenichi","「（リアムの自動化案。資料を取り寄せて目を通した。……効率化自体は正しい。だが、再現テストのような“人の違和感”まで自動で潰されたら、真因は闇に消える）」"],
+["kenichi","","手帳に「自動化案は要注視」と書き、俺は眠りに就いた。――火曜の朝が、やってくる。"]
+],next:"haruna_vending"},
+
+haruna_vending:{title:"第1話⑨ ― 自販機前の陽菜",group:"第1話",day:"DAY 1",loop:"LOOP 1",lines:[
+["haruna","","――その前に、1日目の帰り際のことを思い出す。休憩室の自販機の前で、陽菜さんがうずくまっていた。テストが進まない責任を、一人で背負い込んでいる顔だった。"],
+["haruna","haruna","「私がもっと早く気づいてれば……。仕様が変わったのも、私が確認しなかったからで……」"],
+["kenichi","kenichi","「陽菜さん。テストが遅れるのは、テスト担当のせいじゃないよ。仕様が3回変われば、誰でも遅れる」"],
+["kenichi","","俺は缶コーヒーを2つ買って、1つを差し出した。"],
+["haruna","haruna","「……ありがとうございます。……佐藤さんって、怒らないし、責めないし……」"],
+["haruna","","陽菜さんはメモ帳を取り出すと、何かを書き込んだ。覗き見するつもりはなかったが、文字が見えた。――「佐藤さん＝やさしい」。"],
+["kenichi","kenichi","「（……仕事のメモより先に、そんなことを書かれるとは。……悪い気は、しないな）」"]
+],next:"meet_reina"},
+
+meet_reina:{title:"出会い② ― 黒木玲奈と深夜のフロント",group:"共通編",day:"DAY 2",loop:"LOOP 1",lines:[
+["reina","","火曜の深夜。フロアに残っていたのは、俺と、別会社から参画のフロントエンド担当・黒木玲奈さんだけだった。"],
+["reina","reina","「……佐藤さん。画面の二重送信防止、サーバ側で担保できてます？　フロントは信用しないで」"],
+["kenichi","","黒木玲奈、28歳。ポニーテールにパンツスーツ、シルバーの腕時計。サバサバ系で、近寄りがたいと評判の人。"],
+["kenichi","kenichi","「担保はしてる。……けど、今回の二重登録はフロント経由じゃない気がしてる」"],
+["reina","reina","「……ふうん。じゃあ、バッチか。――ねえ、その本」"],
+["kenichi","","彼女の視線の先には、俺の鞄から覗く、レトロゲームの攻略本の復刻版があった。"],
+["reina","reina","「……それ、初版持ってる人、初めて見た。……裏ボスの倒し方、知ってる？」"],
+["kenichi","kenichi","「（目が、さっきと別人だ……！）知ってるも何も、当時、3日寝ずに倒した」"]
+],choices:[
+{label:"レトロゲーム談義に付き合いつつ、バッチの話も聞く",short:"ゲーム談義をしつつ、バッチの話も聞く",to:"reina_talk",aff:"reina",affv:1},
+{label:"仕事の話だけして、そっと席に戻る",to:"chen_whisper"}
+]},
+reina_talk:{title:"玲奈の裏の顔",group:"共通編",day:"DAY 2",loop:"LOOP 1",lines:[
+["reina","reina","「――でね、その裏ボス、実はタイマー処理のバグで、特定の“時刻”にだけ弱くなるの。昔のゲームって、時計まわりのバグが多くて……」"],
+["kenichi","kenichi","「時刻……。玲奈さん、今回のバッチ、時刻依存の処理に心当たりは？」"],
+["reina","reina","「……ある。旧システムから引き継いだ夜間バッチ『NOCTURNE』。誰も中身を知らない、魔窟みたいなジョブ。……私、フロントの改修で一度だけログを見た。実行間隔が“実時間”じゃなくて“サーバ時計”基準だった」"],
+["kenichi","sys","「夜間バッチ『NOCTURNE』はサーバ時計基準で動く」を得た。"],
+["reina","reina","「……仕事の話、こんなに楽しいの初めて。……あんた、変な人だね、佐藤さん」"]
+],next:"chen_whisper",clue:"nocturne"},
+
+chen_whisper:{title:"陳の囁き ― 前回のループ",group:"共通編",day:"DAY 2",loop:"LOOP 1",lines:[
+["chen2","","深夜の障害対応の合間。休憩に立った俺は、フロアの片隅で、モニターを見つめる陳さんと居合わせた。"],
+["kenichi","kenichi","「（さっきと同じ障害が、また起きた……。前の5日間でも、確かこの時間に――）」"],
+["chen2","chen","「……前回のループでは、君はそこで落ちていた」"],
+["kenichi","kenichi","「……え？　前回……ですか？」"],
+["chen2","chen","「……聞き間違いだ」"],
+["kenichi","","陳さんはそれだけ言って、席に戻っていった。"],
+["kenichi","kenichi","「（“ループ”……。今、確かにそう言った。……この人は、知っているのか？　俺が、時間を巻き戻していることを――）」"]
+],next:"reina_kyuto"},
+
+reina_kyuto:{title:"給湯室 ― 玲奈の早口",group:"共通編",day:"DAY 2",loop:"LOOP 1",lines:[
+["reina","","その足で立ち寄った給湯室。お湯が沸くまでの間、俺がつい口ずさんだのは、あのレトロRPGのフィールドBGMだった。"],
+["reina","reina","「……♪（思わず、続きを口ずさみかけて）……あ」"],
+["kenichi","kenichi","「……玲奈さん、今の、続き知ってるんですね」"],
+["reina","reina","「……バレた。……ねえ佐藤さん、あのゲーム、移植の話が何度も出ては消えるの、知ってる？　権利関係が複雑で、開発元の資料も散逸してて、当時のスタッフが――」"],
+["kenichi","","玲奈さんは、堰を切ったように早口で語り続けた。未移植問題、続編の噂、限定版の相場――15分間、一度も噛まなかった。"],
+["reina","reina","「……はっ。……私、何分喋った？　……今の、忘れてください。……職場では、クールで通してるんです」"],
+["kenichi","kenichi","「（耳が、真っ赤だ。……秘密を共有してしまった責任は、重い）」"]
+],next:"liam_battle"},
+
+liam_battle:{title:"議論バトル ― 進捗会議",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["liam2","","水曜、朝の進捗会議。リアムが立ち上がり、大型モニターにダッシュボードを映し出した。"],
+["liam2","liam","「テスト工程の話をしましょう。再現テストは、AIダッシュボードで自動化できます。……正直、再現テストに人を張り付ける必要は、もうないと思います」"],
+["kenichi","","会議室の空気が、凍った。陽菜さんが、小さく俯いたのが見えた。"]
+],choices:[
+{label:"「自動化するのは“作業”で、異常に気づくのは“人”だ」と反論する",short:"「異常に気づくのは人だ」と反論する",to:"liam_battle_a",aff:"haruna",affv:1},
+{label:"「効率化は賛成だ。だが、現場の温度はダッシュボードに出ない」と返す",short:"「現場の温度は出ない」と返す",to:"liam_battle_b",aff:"saori",affv:1}
+]},
+liam_battle_a:{title:"議論バトル ― 人の目",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["kenichi","kenichi","「リアムさん。自動化できるのは“作業”です。でも、異常に“気づく”のは、人だ。陽菜さんの違和感が、どれだけの障害を未然に防いできたか」"],
+["saori","saori","「……現場の温度は、ダッシュボードには出ません。……私からも、それだけは言っておきます」"],
+["liam3","liam","「……分かりました。じゃあ、結果で見せましょう。あなたの言う“人の目”とやらを」"],
+["kenichi","","リアムは笑って引いたが、目だけは笑っていなかった。――対立の軸が、はっきりと立った。"]
+],next:"meet_saori"},
+liam_battle_b:{title:"議論バトル ― 数字の外側",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["kenichi","kenichi","「効率化自体は、賛成です。……ただ、現場の温度はダッシュボードに出ませんよ。数字の外側で起きていることが、障害の半分だ」"],
+["saori","saori","「……私からも一言。判断の前に、現場を見てください、リアムさん」"],
+["liam3","liam","「……OK。じゃあ、結果で見せましょう。現場の“温度”とやら、僕も測りに行きます」"],
+["kenichi","","リアムは笑って引いたが、目だけは笑っていなかった。――対立の軸が、はっきりと立った。"]
+],next:"meet_saori"},
+
+meet_saori:{title:"出会い③ ― 橘沙織、PMの弱音",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["saori","","水曜。進捗会議は荒れた。発注元への説明、遅延の責任、追加要員の有無――。"],
+["saori","saori","「リリース日は変えません。以上。……佐藤さん、残って」"],
+["saori","saori","「……正直に言って。間に合う？　私には、もう“大丈夫です”って顔をする余裕しか残ってないの」"],
+["kenichi","","完璧主義のバリキャリPM。でも今、目の前にいるのは、栄養ドリンクを3本並べた、限界寸前の人だった。"],
+["kenichi","kenichi","「沙織さん、昨日の夕飯は？」"],
+["saori","saori","「……コンビニのおにぎり、1個。……何よ、PMの食事まで管理する気？」"]
+],choices:[
+{label:"近くの定食屋の差し入れを置いて「まず食べてください」と言う",short:"差し入れを置いて「まず食べて」と言う",to:"saori_food",aff:"saori",affv:1},
+{label:"「間に合わせます」とだけ答えて退室する",to:"meet_misaki"}
+]},
+saori_food:{title:"沙織と温かいご飯",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["saori","saori","「……あったかい。……ねえ佐藤さん、私ね、家では洗濯物も畳めないポンコツなのよ。仕事の顔しか、見せられない」"],
+["kenichi","kenichi","「人間、全部の面で完璧な人なんていませんよ。……俺なんて、4次請けのしがないインフラ屋です」"],
+["saori","saori","「しがない、ね。……あなたみたいな人がいない現場は、回らないのに。……ありがとう。――障害の件、ひとつ言い忘れてた。先月、こっそり“リリース手順の前倒し”が決まってたの。本来の手順から、検証工程が1つ削られてる」"],
+["kenichi","sys","「リリース手順が前倒しされ、検証工程が削られていた」を得た。"],
+["saori","saori","「……この話、あなたにだけ。……変な気分。弱音なんて、初めて人に見せた」"]
+],next:"meet_misaki",clue:"shortcut"},
+
+meet_misaki:{title:"出会い④ ― 藤原美咲からの電話",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["misaki2","","夜、自社営業の藤原美咲さんから電話が来た。"],
+["misaki2","misaki","「佐藤さーん、生きてる？　現場、燃えてるって聞いたよ。……無理してない？」"],
+["kenichi","","藤原美咲、38歳。俺の所属SES企業の営業兼キャリアカウンセラー。お姉さん気質で、面倒見のいい人。"],
+["misaki2","misaki","「あんたはさ、“まあ、なんとか”って言って全部背負うから。……単価交渉のついでに聞いたんだけど、元請けさん、来月から佐藤さんを“リーダー格”で見てるらしいよ」"],
+["kenichi","kenichi","「（……知らなかった。俺の評価、そんな話になってたのか）」"]
+],choices:[
+{label:"正直に「実は、かなり参ってる」と弱音を吐く",short:"正直に弱音を吐く",to:"misaki_talk",aff:"misaki",affv:1},
+{label:"「大丈夫ですよ」と笑って電話を切る",to:"misaki_izakaya"}
+]},
+misaki_talk:{title:"美咲と本音",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["misaki3","misaki","「……ふうん。佐藤さんが弱音を吐くなんて、雨が降るね。……ねえ、あんたのキャリア、この先どうしたい？　“言われた仕事をこなす”だけじゃ、もったいないよ」"],
+["kenichi","kenichi","「考えたこと、なかったな……。現場を回すので精一杯で」"],
+["misaki3","misaki","「じゃあ今度、ゆっくり話そう。……あ、そうだ。昔の資料、探しといたよ。AEGISの前身システム『CRONOS』の設計書。10年前のやつ。時刻まわりの仕様、そこにしか残ってないかも」"],
+["kenichi","sys","「旧システム『CRONOS』の設計書に時刻仕様が残っている」を得た。"],
+["misaki3","misaki","「佐藤さんがいないと、ウチの会社は回らないんだから。……本心だよ、それ」"]
+],next:"misaki_izakaya",clue:"cronos"},
+
+misaki_izakaya:{title:"居酒屋 ― 美咲の愚痴",group:"共通編",day:"DAY 3",loop:"LOOP 1",lines:[
+["misaki2","","その夜。「たまには直接話そう」と、美咲さんに近くの居酒屋へ誘われた。いつもは聞き役の彼女が、今日は珍しく、自分の愚痴をこぼした。"],
+["misaki3","misaki","「営業ってね、エンジニアの“値段”をつける仕事でしょ。……たまに、自分が何を売ってるのか、分からなくなるの」"],
+["kenichi","kenichi","「美咲さんが売ってるのは、値段じゃないですよ。……俺たちが、安心して働ける“場所”です」"],
+["misaki3","misaki","「……。……佐藤さん、そういうこと、さらっと言うのね。……ちょっと、言葉が出ないじゃない」"],
+["misaki2","misaki","「……本当はね、佐藤さん。この現場、次の契約更新が危ないの。炎上が長引けば、あなたの契約から切られるかもしれない。……だから、私、必死なの」"],
+["kenichi","kenichi","「（契約終了の危機。……障害対応の裏で、俺の居場所そのものが、揺らいでいたのか）」"],
+["misaki3","misaki","「でも、諦めてないよ。……あんたは、私が守る。……営業の意地、見せてあげる」"]
+],next:"meet_masami"},
+
+meet_masami:{title:"出会い⑤ ― 九条雅美と屋上の夕日",group:"共通編",day:"DAY 4",loop:"LOOP 1",lines:[
+["masami3","","木曜の夕方。屋上で、発注元の情報システム部課長・九条雅美さんと鉢合わせた。"],
+["masami3","masami","「あら、佐藤さん。……サボり？　ふふ、同罪ね」"],
+["kenichi","","九条雅美、43歳。黒髪をシニヨンにまとめ、常に余裕のある微笑み。本心の読めない、大人の女性。"],
+["masami3","masami","「ねえ、佐藤さん。……あなた、少し前から“先のことを知っている目”をするようになったわね」"],
+["kenichi","kenichi","「……気のせいですよ」"],
+["masami3","masami","「そう。……昔ね、この会社にもいたのよ。時間を味方につけたエンジニアが。――10年前、『CRONOS』の障害のとき」"]
+],choices:[
+{label:"「その人の話、聞かせてください」と踏み込む",short:"「その話、聞かせて」と踏み込む",to:"masami_talk",aff:"masami",affv:1},
+{label:"「そろそろ戻ります」と屋上を後にする",to:"masami_break"}
+]},
+masami_talk:{title:"雅美と10年前の話",group:"共通編",day:"DAY 4",loop:"LOOP 1",lines:[
+["masami3","masami","「10年前、CRONOSのリリース前夜。時刻同期の設計ミスで、大障害寸前までいったの。それを止めたのが、当時の若いインフラ担当。……彼は言ったわ。“プロジェクトは、納期じゃない。人が、置いていかれないことだ”って」"],
+["kenichi","kenichi","「……その人、今は？」"],
+["masami3","masami","「燃え尽きて、辞めたわ。……だから私は、現場の人間が潰れるプロジェクトは、成功とは呼ばない。……佐藤さん、あなたは潰れないでね」"],
+["kenichi","sys","「10年前のCRONOS障害も時刻同期が原因だった」を得た。"],
+["masami3","masami","「……あら、夕日。……同世代の人と、こうして話すの、久しぶり。……悪くないわね」"]
+],next:"masami_break",clue:"past"},
+
+masami_break:{title:"給湯室 ― 雅美と大人トーク",group:"共通編",day:"DAY 4",loop:"LOOP 1",lines:[
+["masami2","","フロアに戻る途中、給湯室で雅美さんと少しだけ話した。殺伐とした現場で、こういう時間が、唯一の息抜きだった。"],
+["masami2","masami","「そういえば、定例レビューの帰り、エレベーターで私、昔のドラマのセリフを呟いたでしょう。……あなた、自然に続きを返したわね。あのドラマ、リアルタイムで見てた世代でしょう？」"],
+["kenichi","kenichi","「バレましたか。……毎週、楽しみにしてました」"],
+["masami2","masami","「ふふ。今の若い子たち、ウォークマンの巻き戻しが『早送りの逆』だって、知らないのよ。……昔の現場はね、もっと泥臭くて、もっと人間くさかった」"],
+["kenichi","","バブル崩壊後の業界の話、紙の設計書を抱えて走った時代の話。同世代にしか通じない話題が、尽きなかった。"],
+["masami2","masami","「……不思議ね。立場は一番遠いのに、あなたが一番、話が通じる。……これも、何かの縁かしら」"]
+],next:"chen_first"},
+
+chen_first:{title:"片隅の男 ― 陳建明",group:"共通編",day:"DAY 4",loop:"LOOP 1",lines:[
+["chen2","","その夜。フロアの片隅、マルチモニターに囲まれた席に、フリース姿の男がいた。"],
+["kenichi","","陳建明さん、54歳。1日目のサーバールームで「……気づいたか」と言った、あの人だ。レガシーシステムと、誰も触れない謎の「コアモジュール」を、一人で抱えるベテランエンジニアだという。"],
+["chen2","chen","「……佐藤君、だったか」"],
+["kenichi","kenichi","「はい。……陳さん、そのモジュール、ずっと一人で抱えてるんですか？」"],
+["chen2","chen","「……コアには、触るな。……時計が、狂う」"],
+["kenichi","kenichi","「（時計……？　NTPのズレのことか？　それとも――）」"],
+["chen2","chen","「……君の時計も、ズレている。……気づいているな」"],
+["kenichi","kenichi","「（――ッ！？　なぜ、この人が知っている……？　俺が、時間を巻き戻していることを……）」"]
+],next:"loop2"},
+
+loop2:{title:"第2ループ ― 仕切り直しの月曜日",group:"調査編",day:"DAY 1",loop:"LOOP 2",lines:[
+["kenichi","","金曜。リリース当日――障害は再発し、移行は中止。怒号と謝罪の中、俺の意識は暗転した。"],
+["kenichi","sys","月曜、午前9時。コーヒーの香り。――2周目が始まった。"],
+["kenichi","kenichi","「（よし。今度は分かってる。真因は、時刻ズレと、夜間バッチと、削られた検証工程の“合わせ技”のはずだ。……今週は、調べ切る）」"],
+["kenichi","","ループの利点は、人の予定が読めること。欠点は、同じ謝罪と、同じ怒声を、何度も聞くことだ。"],
+["haruna","haruna","「あの……すみません！　テスト環境のログイン先、知りませんか……？」"],
+["kenichi","kenichi","「（陽菜さん……また出会えた）URL、先週変わったんだ。資料の3ページ目」"],
+["haruna","haruna","「えっ、なんで分かったんですか……！？　す、すごい……！」"]
+],next:"haruna_preempt"},
+
+haruna_preempt:{title:"先回り ― 差分表を渡す朝",group:"調査編",day:"DAY 1",loop:"LOOP 2",lines:[
+["kenichi","","ログイン先を教えた後、俺はもう一つ、先回りをした。前の周回で、陽菜さんは「環境差分表がなくて半日止まった」。――今回は、止まらせない。"],
+["kenichi","kenichi","「陽菜さん。これ、環境差分表。今日のテストで、きっと必要になる」"],
+["haruna","haruna","「え……？　まだ誰にも言ってないのに……なんで私が困るって、分かったんですか？」"],
+["kenichi","kenichi","「……勘だよ。ベテランの、勘」"],
+["haruna","haruna","「佐藤さんって……未来から来た人みたいです。……あ、変なこと言ってすみません！」"],
+["haruna","haruna","「……でも、なんだか。今日の佐藤さん、私の失敗を“前にも見たことある顔”で見てました。……気のせい、ですよね？」"],
+["kenichi","kenichi","「（――鋭い。この子の天然は、時々、核心を突く）」"]
+],choices:[
+{label:"サーバルームでNTP設定を徹底的に調べる",to:"invest_ntp"},
+{label:"人づてに話を聞き、現場の空気を探る",to:"invest_people"}
+]},
+invest_ntp:{title:"調査 ― NTPの狂い",group:"調査編",day:"DAY 2",loop:"LOOP 2",lines:[
+["kenichi","","サーバルーム。本番機のNTP設定を、1行ずつ追った。"],
+["kenichi","kenichi","「……あった。参照先サーバのうち1台、去年の更改で廃止されてるのに、設定に残ってる。……しかも時刻の“段階的補正（スルー）”が有効で、ズレが少しずつ溜まる設定だ」"],
+["reina","reina","「……佐藤さん、こんな時間に。……その設定、ヤバいやつ？」"],
+["kenichi","kenichi","「うん。サーバ時計が最大で数分ズレる。NOCTURNEはサーバ時計基準。日付をまたぐ実行で、二重起動が起きる条件が揃う」"],
+["kenichi","sys","「廃止済みNTPサーバ参照＋スルー補正で時刻が累積してズレる」を突き止めた。"]
+],next:"chen_clock",clue:"ntp"},
+chen_clock:{title:"陳の提示 ― クロックのズレ",group:"調査編",day:"DAY 2",loop:"LOOP 2",lines:[
+["chen3","","サーバルームを出ようとすると、背後から声がした。陳さんが、自分から声をかけてくるのは、初めてだった。"],
+["chen3","chen","「……クロックがズレている。……NTPじゃない。コアの方だ」"],
+["kenichi","kenichi","「……っ！　陳さん、やっぱり知って――。じゃあ、NTPの不備は、本質じゃなくて……」"],
+["kenichi","","陳さんは答えず、モニターに古いモジュールのログを表示しただけだった。時刻の記録が、ところどころ“巻き戻って”いる。"],
+["kenichi","kenichi","「教えてください。何が起きてるんですか。この時間に、いったい何が――」"],
+["chen3","chen","「……君がどこまで気づくか、見極めている」"],
+["kenichi","sys","「陳の提示：ズレの本丸はコアモジュールの時計。陳は、健一がどこまで気づくか見極めている」を得た。"]
+],next:"liam_preempt",clue:"core"},
+
+liam_preempt:{title:"先回りの勝負 ― ダッシュボードの沈黙",group:"調査編",day:"DAY 2",loop:"LOOP 2",lines:[
+["kenichi","","その日のうちに、俺はインフラ側のキャッシュ設定を変更しておいた。前周回で3日目に起きた、フロントの表示崩れを防ぐためだ。"],
+["kenichi","kenichi","「（前回は、表示崩れで大騒ぎになった。……今回は、静かだ。防げた）」"],
+["liam3","liam","「佐藤さん。……少し、いいですか」"],
+["liam3","liam","「僕のダッシュボードでは、明日起きるはずだった表示崩れの予兆が、今日のうちに消えていました。……あなた、何か隠してますね」"],
+["kenichi","kenichi","「……現場の勘ですよ」"],
+["liam3","liam","「勘、ですか。……勘も、データにすれば再現できます。……僕は、諦めませんよ」"],
+["kenichi","kenichi","「（玲奈さんに続いて、リアムまで。……俺を“ただの4次請け”ではなく、“読めない相手”として見始めた。……だが、悪い気はしない。こいつは、本気で現場を見ようとしている）」"]
+],next:"invest_people"},
+invest_people:{title:"調査 ― 人の話を聞く",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["saori","saori","「佐藤さん、最近、やけに皆と話してるわね。……何か掴んだ？」"],
+["kenichi","kenichi","「掴みかけてます。……沙織さん、検証工程を削った判断、誰が？」"],
+["saori","saori","「……経営会議の意向よ。私も反対した。……でも、止められなかった」"],
+["masami2","masami","「あら、調査は順調？　……佐藤さん、真実ってね、ログの中だけじゃなくて、“人が言えなかったこと”の中にもあるのよ」"],
+["kenichi","kenichi","「（ログと、人の話。両方か……。エンジニアの仕事って、機械と人の“両方のデバッグ”なんだな）」"]
+],next:"reina_preempt"},
+
+reina_preempt:{title:"先回り ― 起きなかった障害",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["reina","","水曜。前の周回では、この日に起きたフロントの表示崩れ。――今回は、起きなかった。キャッシュ設定を先に変えておいたからだ。"],
+["reina","reina","「……佐藤さん。変なこと聞くけど。……今日、何か起きるはずだったのに、起きなかった。……プロの勘で分かるの。あんた、何かした？」"],
+["kenichi","kenichi","「……念のため、キャッシュの設定を変えておいただけだよ」"],
+["reina","reina","「“念のため”で障害の芽を摘むタイミングが、ピンポイントすぎる。……佐藤さん、あなた何か隠してますね」"],
+["kenichi","kenichi","「（リアムに続いて、玲奈さんまで。……“先回り”は、人の目には、こう映るのか）」"],
+["reina","reina","「……まあ、いい。助かったのは事実だし。……借りは、返します」"]
+],next:"saori_shield"},
+
+saori_shield:{title:"先回り ― 会議の盾",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["saori","","その日の経営層向け会議。前の周回では、沙織さんが遅延の責任を一身に詰められ、押し黙った会議だった。"],
+["kenichi","","――今回は違う。俺は事前に、障害の根拠資料を揃えておいた。質問が飛ぶたび、ログと数字で、沙織さんの前に立つ。"],
+["saori","saori","「（小声で）……佐藤さん、ありがとう。……あの質問の嵐、私一人じゃ受けきれなかった」"],
+["kenichi","","会議は、責任追及ではなく、対策の検討で終わった。沙織さんの背中が、少しだけ軽くなったように見えた。"],
+["saori","saori","「……ねえ。なぜ、あの質問が来ると分かったの？　……まるで、この会議を一度経験したみたいに」"],
+["kenichi","kenichi","「……経験豊富な、4次請けの勘ですよ」"],
+["saori","saori","「……ふうん。……その“勘”、後でゆっくり聞かせてもらうわ」"]
+],next:"misaki_advice"},
+
+misaki_advice:{title:"先回り ― 交渉へのヒント",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["misaki2","","昼過ぎ、美咲さんから電話。前の周回では、この後の単価交渉が決裂し、契約の雲行きが一気に怪しくなった。"],
+["kenichi","kenichi","「美咲さん、交渉の前に一つ。先方――九条さんが気にしているのは、金額じゃない。“継続性”です。来月以降も同じ体制で回せるか、そこを先に示してください」"],
+["misaki2","misaki","「……継続性、ね。……分かった、組み立て直す。……佐藤さん、あんた、なんでそんなこと分かるの？」"],
+["kenichi","kenichi","「……現場の空気ですよ」"],
+["misaki2","","――夕方、美咲さんから短いメッセージが届いた。「交渉、まとまったよ」"],
+["misaki3","misaki","「佐藤さん、エスパー？　……なんてね。……でも、あんたを見る目が、変わっちゃったな。……“背負ってる人”の目だもの」"]
+],next:"masami_preempt"},
+
+masami_preempt:{title:"先回り ― 雅美の判断",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["masami2","","前の周回で、雅美さんは最終日に「リリース延期」の判断を下した。その理由になった懸念は、もう分かっている。――だから今回は、その懸念を先に潰しておいた。"],
+["kenichi","kenichi","「雅美さん。先日ご懸念の件、対応が終わりました。資料はこちらに」"],
+["masami2","masami","「……あら。……私が、それを気にしていると、誰に聞いたの？　……まだ、誰にも言っていないのに」"],
+["kenichi","kenichi","「……現場の噂ですよ」"],
+["masami3","masami","「ふふ。……あなた、まるで私の判断を先に知っていたみたいね」"],
+["kenichi","","雅美さんは微笑んでいた。――だが、その目は、笑っていなかった。探るような視線が、始まっていた。"],
+["kenichi","kenichi","「（同世代の勘は、誤魔化しきれない。……だが、悪い気はしない。この人に見抜かれるのは）」"]
+],next:"liam_debate"},
+
+liam_debate:{title:"リアムと再び ― 効率と現場",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["liam3","","水曜の夕方。リアムが珍しく、真面目な顔で声をかけてきた。"],
+["liam3","liam","「佐藤さん。……検証工程、戻すべきだというあなたの意見。経営会議で、僕がプレゼンします」"],
+["kenichi","kenichi","「……え？　あんた、効率化の人じゃ……」"],
+["liam3","liam","「効率化とは、無駄を削ることです。……人を潰す工程は“無駄”だ。……現場を見て、考えが変わりました」"],
+["kenichi","kenichi","「（……この男、ドライな合理主義者なだけじゃなかったのか）」"]
+],choices:[
+{label:"「……ありがとう。会議、一緒に出てくれ」と握手する",short:"「会議、一緒に出てくれ」と握手する",to:"liam_debate_a",aff:"saori",affv:1},
+{label:"「あんたも、少しは現場が分かってきたじゃないか」と笑う",short:"「少しは現場が分かってきたな」と笑う",to:"liam_debate_b",aff:"reina",affv:1}
+]},
+liam_debate_a:{title:"リアムと共闘",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["saori","saori","「……助かるわ。経営会議、私一人では押し切れなかった。……佐藤さん、リアムさん。二人とも、ありがとう」"],
+["liam3","liam","「チームワーク、ですね。……日本の現場の“阿吽の呼吸”ってやつ、少し分かった気がします」"],
+["kenichi","kenichi","「（理想と現場。ぶつかり合った先に、ようやく同じ方向を向けた気がする）」"]
+],next:"route_select"},
+liam_debate_b:{title:"リアムと現場の距離",group:"調査編",day:"DAY 3",loop:"LOOP 2",lines:[
+["reina","reina","「……あんた、意外と現場の味方をするんだ。……見直した」"],
+["liam3","liam","「ハハ、光栄です。……データだけじゃ見えないものが、現場にはありますからね」"],
+["kenichi","kenichi","「（カタカナ男も、捨てたもんじゃないらしい）」"]
+],next:"route_select"},
+
+route_select:{title:"分岐 ― 誰と、最後の3日を歩くか",group:"分岐",day:"DAY 3",loop:"LOOP 2",lines:[
+["kenichi","","水曜の夜。手がかりは揃いつつある。残り3日、誰と一緒に、この炎上と向き合うか――。俺の選択が、このループの結末を決める気がした。"]
+],choices:[
+{label:"陽菜と、再現テストを最後までやり切る",to:"route_haruna",need:"haruna"},
+{label:"玲奈と、NOCTURNEのコードを読み解く",to:"route_reina",need:"reina"},
+{label:"沙織と、リリース計画を作り直す",to:"route_saori",need:"saori"},
+{label:"美咲と、自分のこれからを話し合う",to:"route_misaki",need:"misaki"},
+{label:"雅美と、10年前の真実を追う",to:"route_masami",need:"masami"},
+{label:"一人で、最後まで調べ切る",to:"route_solo"}
+]},
+
+route_haruna:{title:"陽菜編 ― メモ帳と勇気",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["haruna","haruna","「佐藤さん！　再現しました……！　日付をまたぐ実行で、NOCTURNEが二重に動いて、受注が二重登録される……私、やっと再現できました！」"],
+["kenichi","kenichi","「すごいじゃないか。……それ、陽菜さんが見つけたんだ」"],
+["haruna","haruna","「佐藤さんが、“担当の壁の向こう側”って教えてくれたから……。私、テスト担当って、ただ手順をなぞるだけだと思ってた。でも、違ったんですね」"],
+["haruna","haruna","「報告、私がします。会議で。……怖いけど。佐藤さんが隣にいてくれるなら、言えます」"],
+["kenichi","","会議室。震える声で、でも最後まで、陽菜さんは報告をやり切った。ざわつく会議室で、沙織さんが静かに頷いた。"],
+["haruna","haruna","「……できました。私、できました……！　佐藤さん、私、エンジニアとして、ここにいていいんですね」"]
+],next:"haruna_deep",affb:"haruna"},
+route_reina:{title:"玲奈編 ― 魔窟ジョブの解読",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["reina","reina","「NOCTURNEのソース、開いた。……うわ、コメントが全部“TODO: あとで直す”だわ。10年物」"],
+["kenichi","kenichi","「（分かる。その“あとで”が、一生来ないやつだ）」"],
+["reina","reina","「……ねえ佐藤さん。この仕事、誰にも褒められないよね。直しても“当たり前”、壊れたら“お前のせい”。……それでも続ける理由、ある？」"],
+["kenichi","kenichi","「……あるよ。直した先で、誰かが困らなくなる。それだけ」"],
+["reina","reina","「……ふうん。……昔のゲームと一緒だ。地味なレベル上げの先にしか、裏ボスには勝てない。……あんたと組むの、悪くない」"],
+["reina","","2人で一晩、NOCTURNEに冪等化のガードを入れた。二重起動しても、二重登録しない仕組み。――地味で、誰も見ていない、でも確実な仕事。"],
+["reina","reina","「……あと、これ。私の差分メモ。毎週の障害の差分を、ずっと記録してるんだけど……陳さんのコアモジュールだけ、毎回、時計のズレ方が違うの。……あんたなら、意味が分かる？」"],
+["kenichi","kenichi","「（玲奈さんまで、そこに辿り着いていたのか。……“観測者”は、俺だけじゃないのかもしれない）」"]
+],next:"reina_deep",affb:"reina"},
+route_saori:{title:"沙織編 ― 計画の作り直し",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["saori","saori","「……佐藤さん、正直に言うわ。リリース、延期すべきだと思う。でも私一人じゃ、経営会議を説得できない」"],
+["kenichi","kenichi","「一人じゃなくていいんです。……根拠は揃ってます。NTPの不備、NOCTURNEの二重起動、削られた検証。全部、数字とログで示せます」"],
+["saori","saori","「……あなたって人は。……私が“完璧なPM”でいようとするほど、現場は私に本当のことを言わなくなってた。……気づかせてくれて、ありがとう」"],
+["saori","","2人で作り直した計画書は、延期ではなく「検証を戻した上での段階リリース」だった。守るべきを守り、譲れるを譲る。現実的な、でも人を潰さない計画。"],
+["saori","saori","「佐藤さん。……このプロジェクトが終わったら、ちゃんとしたご飯、食べに行きましょう。……私のおごり。断ったら、却下するわよ」"]
+],next:"saori_deep",affb:"saori"},
+route_misaki:{title:"美咲編 ― キャリアの相談",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["misaki3","misaki","「はい、CRONOSの設計書。……それより佐藤さん、顔、疲れてる。……ねえ、本音で話そうか」"],
+["kenichi","kenichi","「……俺、42で4次請けで。この先も、現場で障害対応して、定時を夢見て……それで終わるのかなって」"],
+["misaki3","misaki","「終わらないよ。あんたの強みはね、“人の困りごとを、技術でほどく”こと。それ、どの現場でも、誰にでもできることじゃない」"],
+["misaki3","misaki","「ウチの会社、次の現場から、あんたをテクニカルリードで推すって決めたの。……あんたが背負ってきたもの、ちゃんと見てる人はいるんだよ」"],
+["kenichi","kenichi","「（……見ててくれた人が、いたのか）……ありがとう、美咲さん」"],
+["misaki3","misaki","「お礼は結果で返して。……あんたのプロジェクト、最後まで見届けなさい」"]
+],next:"misaki_deep",affb:"misaki"},
+route_masami:{title:"雅美編 ― 10年前の設計者",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["masami3","masami","「屋上に来てくれたのね。……いいわ、話しましょう。10年前のCRONOSの、設計者の話」"],
+["masami3","masami","「時刻同期の設計をしたのは、若いインフラエンジニア。……そして、その設計レビューを通したのは、若かりし頃の私。……私にも、責任があるの」"],
+["kenichi","kenichi","「……雅美さんが、ずっとこの現場を見てたのは……」"],
+["masami3","masami","「贖罪、かしらね。……でも佐藤さん、あなたは彼と違う。彼は一人で抱えて潰れた。あなたは、人に頼ることを覚えたでしょう？」"],
+["masami3","masami","「……陳さんのコアモジュールのことも、知っておいて。あれはね、昔から誰も触れなかったの。あの人が、ずっと一人で守ってきたものだから。……私と陳さんは、昔、同じ現場にいたのよ」"],
+["kenichi","kenichi","「……ループの中で、何度も人に助けられました。……一人じゃ、真因には辿り着けなかった」"],
+["masami3","masami","「ふふ。……大人の男の、一番いい顔ね。……さあ、最後の仕事をしましょう」"]
+],next:"masami_deep",affb:"masami"},
+haruna_deep:{title:"陽菜編② ― 泣き笑いの残業",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["haruna","","木曜の深夜。テストが終わらず、陽菜さんは泣きそうな顔で、手作業の確認を繰り返していた。"],
+["kenichi","kenichi","「陽菜さん。その確認、スクリプトにできるよ。……ほら、こう書くと、一気に終わる」"],
+["kenichi","","自動化スクリプトの小技を教えると、何時間もかかるはずの作業が、数分で片付いていった。"],
+["haruna","haruna","「……終わった……。私、ずっと“できない自分”が悔しくて……。でも今日、分かりました」"],
+["haruna","haruna","「私、佐藤さんみたいに、困ってる人の隣に立てるエンジニアになりたいです。……これ、本音です」"],
+["haruna","","陽菜さんはメモ帳を開いて見せてくれた。そこには、テストケースの日付がズレていた日の記録が、丁寧に残されていた。"],
+["haruna","haruna","「これ、佐藤さんが最初に気づいたズレです。……私、ずっと記録してたんです。……いつか、証拠になる気がして」"],
+["kenichi","kenichi","「（手書きの記録と、システムの日付の食い違い。……これは、時刻ズレが“実在した”証拠になる。……陽菜さんのメモが、真相への鍵の一つだったんだ）」"]
+],choices:[
+{label:"「そのメモ、大事にして。……最終日、きっと役に立つ」と伝える",short:"「そのメモが、証拠になる」と伝える",to:"haruna_deep2",aff:"haruna",affv:1},
+{label:"「今日はもう帰ろう」と声をかけて見送る",to:"liam_night"}
+],clue:"memo"},
+haruna_deep2:{title:"陽菜編③ ― メモ帳のことばっかり",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["haruna","haruna","「はい、大事にします！　……あの、佐藤さん。……私のメモ帳、佐藤さんのことばっかり書いてあります。仕事のメモより多いんですよ……これ」"],
+["kenichi","kenichi","「……光栄だよ。……さあ、最終日だ。隣にいるから、最後までやろう」"],
+["haruna","haruna","「はい……！　私、頑張ります。……佐藤さんの隣で」"]
+],next:"liam_night"},
+
+reina_deep:{title:"玲奈編② ― 秋葉原の帰り道",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["reina","","木曜の夜。早めに上がれた帰り道、玲奈さんと約束していた秋葉原のレトロゲームショップに寄った。"],
+["reina","reina","「……あった。限定ソフト、まだ残ってた……！　佐藤さん、これ、状態のいいやつは滅多に――」"],
+["kenichi","","店の中で限定ソフトを前にした玲奈さんは、現場では絶対に見せない、無邪気な笑顔だった。"],
+["reina","reina","「……佐藤さん。あんたの様子、最近おかしい。……何周も同じ仕事を繰り返した人みたいな、疲れ方してる」"],
+["kenichi","kenichi","「……実は、俺はこの5日間を、繰り返してる。……信じられないだろうけど」"],
+["reina","reina","「……つまり今は、実質3周目で。あんたは周回ごとに、私たちのフラグを管理してるってことですか。……ふうん、なるほど」"],
+["reina","reina","「周回プレイなら、任せてください。私、裏ボスまでの最短ルートを考えるの、得意なんです。……攻略、付き合いますよ。パートナーとして」"]
+],choices:[
+{label:"「ありがとう。……パートナーとして、頼りにしてる」と返す",short:"「パートナーとして、頼りにしてる」と返す",to:"reina_deep2",aff:"reina",affv:1},
+{label:"「……無理はしないでくれ」とだけ言って帰路につく",to:"liam_night"}
+]},
+reina_deep2:{title:"玲奈編③ ― オタクでいさせてください",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["reina","reina","「……職場では、クールで通してます。……だから、佐藤さんの前でだけは、オタクでいさせてください」"],
+["reina","reina","「差分メモ、更新しときました。周回ごとの差分、全部です。……陳さんのモジュールだけ、時刻のズレ方が違うことも、改めて確認しました。……最終日、これが効くはず」"],
+["kenichi","kenichi","「（玲奈さんの差分メモが、コアモジュールの挙動の洗い出しを、一気に進めてくれた。……一人じゃ、絶対に辿り着けなかった）」"],
+["reina","reina","「……さあ、裏ボス戦です。……今度こそ、クリアしましょう」"]
+],next:"liam_night"},
+
+saori_deep:{title:"沙織編② ― 弱音の電話",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["saori","","木曜の夜、自宅で手帳を整理していると、沙織さんから電話がかかってきた。仕事の声じゃなかった。"],
+["saori","saori","「……佐藤さん。……私、家では何もできないんです。洗濯も溜めて、ご飯も作れなくて。……こんなPMで、ごめんなさい」"],
+["kenichi","kenichi","「謝ることじゃないですよ。……完璧じゃなくていいんです。……少なくとも、俺はついていきます」"],
+["saori","saori","「……完璧じゃないと、誰もついてこないと思ってた。……佐藤さんは、完璧じゃない私にも、ついてきてくれたのに」"],
+["saori","","長い沈黙の後、沙織さんの声のトーンが、PMのものに戻った。だが、前とは違っていた。"],
+["saori","saori","「……佐藤さん。正直に言うわ。……私たちは、この5日間を、何度も繰り返してますね」"],
+["kenichi","kenichi","「……気づいて、いたんですか」"],
+["saori","saori","「PMの観察眼を、舐めないで。……だから、決めたわ。最終日は、プロジェクト全員に“非常体制”を敷く。一人で抱え込む戦い方は、もう終わりにする」"],
+["kenichi","kenichi","「（非常体制――。それは、陳さんの言った“ループを止める条件”そのものじゃないか。……沙織さんの決断が、真相への最後のピースになる）」"]
+],choices:[
+{label:"「何周目でも、最後の周回では隣にいます」と答える",short:"「最後の周回では、隣にいます」と答える",to:"saori_deep2",aff:"saori",affv:1},
+{label:"「……無理のない範囲で、お願いします」と労う",to:"liam_night"}
+]},
+saori_deep2:{title:"沙織編③ ― 何周目でも",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["saori","saori","「……何周目でもいいです。最後の周回では、私の隣にいてください。……それが、私の“計画”です」"],
+["kenichi","kenichi","「……その計画、承認します。……最終日、全員で乗り切りましょう」"],
+["saori","saori","「ふふ。……じゃあ、明日。……初めて、“一人じゃない最終日”を迎えるわ」"]
+],next:"liam_night"},
+
+misaki_deep:{title:"美咲編② ― 信じる、ということ",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["misaki3","","木曜の夜。美咲さんと、契約の件で落ち合った。彼女は、俺の顔を見るなり言った。"],
+["misaki3","misaki","「佐藤さん、最近、急に先が読めるようになったよね。……何か背負ってるなら、一人で持たないで」"],
+["kenichi","kenichi","「……全部は、話せないんです。……でも、5日後に、結果で証明します。……だから、契約の根回しを、頼めますか」"],
+["misaki3","misaki","「……理由は聞かない。佐藤さんが『信じて』って言うなら、私はそれで動くよ」"],
+["kenichi","kenichi","「（理由を聞かずに、信じてくれる。……現場の外から、このループを支えてくれる人がいる）」"],
+["misaki3","misaki","「九条さんとの最終調整も、私が引き受ける。……佐藤さんの単価交渉、私が一番緊張するの。だって、値段つけられないくらい大事な人だもの」"],
+["misaki3","misaki","「……それと、真剣な話。佐藤さん、ずっと4次請けのままでいいの？　私は、あなたにはもっと上の場所が似合うと思う。……この現場が終わったら、キャリアの話、ちゃんとしよう」"]
+],choices:[
+{label:"「信じてくれて、ありがとう。……必ず、結果で返します」と約束する",short:"「必ず結果で返す」と約束する",to:"misaki_deep2",aff:"misaki",affv:1},
+{label:"「……無理のない範囲で」と頭を下げて別れる",to:"liam_night"}
+]},
+misaki_deep2:{title:"美咲編③ ― 戦友の約束",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["misaki3","misaki","「約束、聞いたよ。……じゃあ私は、私の戦場で勝ってくる。契約は、条件改善で通してみせる」"],
+["kenichi","kenichi","「（外の戦場は美咲さんが、内の戦場は俺が。……“戦友”って、こういうことなんだな）」"],
+["misaki3","misaki","「佐藤さんがいないと回らないのは、ウチの会社だけじゃない。……あんたの現場も、あんた自身の人生もよ。……最終日、行ってらっしゃい」"]
+],next:"liam_night"},
+
+masami_deep:{title:"雅美編② ― 本音のバー",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["masami3","","木曜の仕事帰り。雅美さんに誘われ、静かなバーにいた。発注元の課長と、4次請けのエンジニア。本来、こんな距離で話す間柄ではない。"],
+["masami3","masami","「発注元の課長と、4次請けのエンジニア。本当は、こんな距離で話しちゃいけないのよ」"],
+["masami3","masami","「……でもね、同世代で、現場の全部を知っている人と、話したかったの。……立場なんて、名刺の裏表みたいなものよ。本当のあなたは、そっち側じゃないでしょう？」"],
+["kenichi","kenichi","「……雅美さんには、誤魔化しが効きませんね」"],
+["masami3","masami","「佐藤さんと話していると、昔から知っているような気がするの。……前世かしらね。……ふふ、デジャヴって、年の功には抗えないの」"],
+["masami3","masami","「……ねえ、佐藤さん。最終日、あなたが何か大きな判断を持ってきたら、私は即断するわ。……あなたの言葉には、何周分もの重みがある気がするから」"],
+["kenichi","kenichi","「（理屈を超えた信頼。……それが、真相解決の最後のピースになる気がした）」"]
+],choices:[
+{label:"「何度出会っても、雅美さんを信じます」と静かに返す",short:"「何度出会っても、信じます」と返す",to:"masami_deep2",aff:"masami",affv:1},
+{label:"「……そろそろ、失礼します」と席を立つ",to:"liam_night"}
+]},
+masami_deep2:{title:"雅美編③ ― 何度出会っても",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["masami3","masami","「何度出会っても、私はあなたを選ぶ気がするの。……ふふ、年を取ると、こういうことを平気で言えるのよ」"],
+["masami3","masami","「……陳さんのことも、最後に一つ。あのコアモジュールはね、昔から誰も触れなかったの。あの人が守ってきたものだから。……最終日、陳さんを一人にしないで。それが、私からのお願い」"],
+["kenichi","kenichi","「（雅美さんと陳さんの、昔の縁。……全部が、最終日に繋がっている）」"],
+["masami3","masami","「さあ、帰りましょう。……明日、終わらせましょうね。この長い5日間を」"]
+],next:"liam_night"},
+
+route_solo:{title:"一人編 ― 深夜のサーバルーム",group:"個別編",day:"DAY 4",loop:"LOOP 2",lines:[
+["kenichi","","誰にも頼らず、俺は一人でサーバルームに籠もった。ログを追い、設定を追い、コードを追う。"],
+["kenichi","kenichi","「（真因は掴めてる。NTP、NOCTURNE、検証不足。……あとは、直すだけだ。一人で、なんとか）」"],
+["kenichi","","でも、深夜3時。疲労で手が止まったとき、ふと思った。――この仕事、誰のためにやってるんだっけ。"]
+],next:"liam_night"},
+
+liam_night:{title:"深夜フロア ― リアムの本音",group:"最終編",day:"DAY 4",loop:"LOOP 2",lines:[
+["liam3","","4日目の深夜。残業中のフロアに残っていたのは、俺とリアムの、2人だけだった。"],
+["liam3","liam","「……正直、現場の人たちに嫌われるのは、慣れてるんです。コンサルなんて、そういう役回りですから」"],
+["liam3","liam","「でも、佐藤さんみたいに“人の仕事”を守ろうとする人を見ると……自分のやり方が、正しいのか分からなくなる」"],
+["kenichi","kenichi","「効率も大事ですよ。……ただ、効率の先に人がいないと、誰もついてこないんです」"],
+["liam3","liam","「……ハハ。……次の周回では、僕も現場の側に立ちますよ」"],
+["kenichi","kenichi","「（――“次の周回”。冗談めかした、その一言の重さに気づいているのは、俺だけだ。……だが、その気持ちは、確かに届いた）」"]
+],next:"chen_truth"},
+
+chen_truth:{title:"真相 ― 陳建明とコアモジュール",group:"最終編",day:"DAY 5",loop:"LOOP 2",lines:[
+["chen4","","リリース前夜。片隅の席の陳さんに、呼ばれた。俺は、集めた証拠をすべて持って行った。"],
+["kenichi","kenichi","「陳さん。……答え合わせを、させてください。陽菜さんの仕様書の日付ズレと、メモ帳の記録。サーバールームの時計のズレ。玲奈さんの差分メモに、雅美さんの話。……全部、“時間”に繋がっている」"],
+["chen4","chen","「……よく、集めたな。……仕様書の日付は、ドキュメント管理がコアの時計で自動付記していた。コアがズレれば、日付もズレる。……当たり前のことだ」"],
+["chen4","chen","「サーバールームの端末は、コアと直結していた。……あのズレに最初に気づけたのは、“観測者”だけだ」"],
+["chen4","chen","「陽菜君のメモ帳も、同じだ。手書きの日付と、システムの日付が食い違う――それが、ズレが実在した証拠になる。……天然な子ほど、嘘のない記録を残す」"],
+["kenichi","kenichi","「観測者……俺、ですか」"],
+["chen4","chen","「……コアモジュールは、俺が書いた。……20年前、CRONOSの時代に」"],
+["kenichi","kenichi","「……陳さんが、設計者だったんですか」"],
+["chen4","chen","「時刻同期の癖を、俺は知っていた。……だが、誰にも言えなかった。……言えば、プロジェクトが止まる。……若かった」"],
+["chen4","chen","「このコアモジュールは、昔から誰も触れなかった。俺が守ってきたものだ。……時刻のズレは、モジュールが“5日目をやり直す”ために、わざと起こしている」"],
+["chen4","chen","「ループの条件は二つ。コアの時計が狂うこと。……そして、狂いに気づく“観測者”が、いることだ」"],
+["chen4","chen","「止める条件は、一つ。5日目の障害を、“誰かの犠牲”ではなく、“全員の非常体制”で乗り切ることだ。……一人が抱えて落ちるたび、モジュールは時間を戻してきた」"],
+["chen4","chen","「……正す方法も、一つ。コアの時計を、“全員の時間”で上書きすることだ。……一人では、できん」"],
+["kenichi","kenichi","「（一人じゃできない。――だからこそ、この5日間で、誰とどう歩いてきたかが問われるんだ）」"],
+["chen4","chen","「……行け。……今度こそ、終わらせろ」"]
+],next:"liam_final"},
+
+liam_final:{title:"転換 ― リアム、作戦に乗る",group:"最終編",day:"DAY 5",loop:"LOOP 2",lines:[
+["liam3","","金曜、早朝。会議室へ向かう俺を、リアムが呼び止めた。手には、ダッシュボードの出力があった。"],
+["liam3","liam","「見てください。……僕のダッシュボードに、“説明のつかない差分”が出ています。起きるはずだった障害が、起きていない。……その痕跡だけが、残っている」"],
+["liam3","liam","「佐藤さん。……あなた、未来を知ってますね」"],
+["kenichi","kenichi","「……否定は、しません」"],
+["liam3","liam","「ハハ……！　分かりました。今回は、あなたの作戦に乗ります。僕の効率化案は、引っ込めます。代わりに、この差分データを、会議の証拠に使ってください」"],
+["liam3","liam","「効率化は人を減らすためじゃない。人が本当にやるべきことに集中するためです。……そう言い切れるようになったのは、佐藤さんのおかげです」"],
+["kenichi","kenichi","「（対立していた男が、最後の周回で、味方になった。……これも、ループがくれたものかもしれない）」"]
+],next:"finale"},
+
+finale:{title:"最終局面 ― リリース前夜",group:"最終編",day:"DAY 5",loop:"LOOP 2",lines:[
+["kenichi","","金曜、リリース当日。早朝の会議室に、関係者が集まった。"],
+["saori","saori","「……本日の移行判断を行います。佐藤さん、障害の真因と対策を」"],
+["liam3","liam","「僕からも、一つ。ダッシュボードの差分データです。……佐藤さんの対策が、障害を“未然に”消した証拠が、ここにあります」"],
+["kenichi","kenichi","「（さあ、答え合わせだ。集めた手がかりと、誰と歩いたかが、ここで試される――）」"]
+],judge:true}
+};
+
+/* Flow order for chart */
+var FLOW=["prologue","prologue_collapse","prologue_rewind","ep1_check","ep1_watch","ep1_test","meet_liam","liam_praise","liam_clash","meet_haruna","haruna_help","ep1_reina","ep1_misaki","ep1_chen","ep1_saori","saori_receipt","ep1_end","ep1_follow_haruna","ep1_follow_chen","ep1_follow_liam","haruna_vending","meet_reina","reina_talk","chen_whisper","reina_kyuto","liam_battle","liam_battle_a","liam_battle_b","meet_saori","saori_food","meet_misaki","misaki_talk","misaki_izakaya","meet_masami","masami_talk","masami_break","chen_first","loop2","haruna_preempt","invest_ntp","chen_clock","liam_preempt","invest_people","reina_preempt","saori_shield","misaki_advice","masami_preempt","liam_debate","liam_debate_a","liam_debate_b","route_select","route_haruna","haruna_deep","haruna_deep2","route_reina","reina_deep","reina_deep2","route_saori","saori_deep","saori_deep2","route_misaki","misaki_deep","misaki_deep2","route_masami","masami_deep","masami_deep2","route_solo","liam_night","chen_truth","liam_final","finale"];
+var ENDINGS={
+true_end:{label:"TRUE END",title:"トゥルーエンド ― 時刻は、人のために",img:"masami2",desc:"真因は、廃止済みNTPサーバへの参照とスルー補正による時刻の累積ズレ、それにサーバ時計基準の夜間バッチ『NOCTURNE』の二重起動、そして前倒しで削られた検証工程――三つの「小さな手抜き」の連鎖だった。対策はすべて実施され、AEGISは無事にリリースされた。ループは終わり、佐藤健一の時間は、ようやく前へ進み始める。\n\n「エンジニアにとってのプロジェクトとは」――それは納期でも、仕様書でもない。同じ時間を生きる人たちが、誰一人置いていかれずに、笑って月曜を迎えられること。そのために技術がある。42歳のエンジニアは、静かにそう答えを出した。\n\nそしてフロアの片隅では、陳建明が静かにモニターを閉じた。「……時計は、もう狂わない」。20年抱え続けた贖罪が終わり、彼の時間もまた、前に進み始めた。"},
+haruna_end:{label:"陽菜 END",title:"白石陽菜エンド ― 一緒に進む月曜日",img:"haruna",desc:"障害は解消し、AEGISはリリースされた。報告をやり切った陽菜は、テストチームの中心になっていく。\n\nリリースの後、陽菜はテスト担当からQAエンジニアへの異動を希望したと、報告に来た。「最初の師匠は、佐藤さんです」。健一に教わったスクリプトの小技も、違和感を信じる姿勢も、彼女の中で育ち始めていた。\n\n半年後。休憩室の自販機の前で、陽菜が後輩に缶コーヒーを奢っている姿を見かけた。「テストが遅れるのは、テスト担当のせいじゃないよ」――かつて健一がかけた言葉を、今度は彼女が口にしていた。\n\n「教える側になったな」\n\nプロジェクトとは、人が育つ場所でもある。ベテランの背中と、若手の勇気が交わる場所で、時間はもう巻き戻らない。"},
+reina_end:{label:"玲奈 END",title:"黒木玲奈エンド ― 地味なレベル上げの先に",img:"reina",desc:"NOCTURNEの改修は完了し、AEGISはリリースされた。\n\n後日、玲奈は健一をレトロゲームのオフ会に誘った。「同僚」としてではなく、「趣味の相方」としての一歩だった。休日、2人でファミコン互換機を修理しながら、他愛のない話で笑い合う。現場ではクールな彼女が、ここでは早口で、無邪気に笑う。\n\n「次の周回は、仕事じゃなくて人生の方でお願いします」\n\nプロジェクトとは、見えないところで世界を支える仕事の積み重ね。地味なレベル上げの先にしか、裏ボスには勝てない。――そして人生の周回は、2人で進めるものになった。"},
+saori_end:{label:"沙織 END",title:"橘沙織エンド ― 温かいご飯と、新しい計画",img:"saori",desc:"段階リリースは成功した。沙織は「人を潰さない計画」を掲げるPMとして、現場の信頼を取り戻していく。\n\n打ち上げでは、沙織が初めて人前で泥酔し、健一に介抱された。後日、改めて誘われたのは、ちゃんとしたレストランだった。「今度は私が奢ります。栄養ドリンクじゃない、まともなご飯を」。彼女はそこで初めて、仕事抜きで笑った。\n\nやがて沙織の部屋には、少しずつキッチン用品が増えていったという。人を頼れるようになったPMの、静かな変化だった。\n\nプロジェクトとは、計画表の数字じゃない。その数字の向こうにいる、一人ひとりの生活だ。"},
+misaki_end:{label:"美咲 END",title:"藤原美咲エンド ― 見ててくれた人",img:"misaki2",desc:"AEGISはリリースされ、その成功が評価されて、健一の契約は継続どころか条件改善で更新された。美咲は言った。「私の目に狂いはなかった」。そして健一は、次現場でテクニカルリードに就くことになった。\n\n1年後。月次面談の席に、健一は下の世代のエンジニアを連れてきていた。育てる側に回った健一を見て、美咲は笑った。\n\n「佐藤さんがいないと回らないのは、もう現場だけじゃないね」\n\nプロジェクトとは、キャリアの通過点であると同時に、自分の仕事の意味を問い直す場所だった。42歳の再出発が、静かに始まる。"},
+masami_end:{label:"雅美 END",title:"九条雅美エンド ― 贖罪と夕日",img:"masami3",desc:"10年前の設計ミスは正され、AEGISはリリースされた。屋上で、雅美は夕日を見ながら言った。「やっと、私の時間も前に進むわ」。\n\n情報システム部の体制刷新を任された雅美は、健一に声をかけた。「今度は発注元と受注側じゃなく、同じテーブルの側で仕事をしませんか」。対等なパートナーとしての、誘いだった。\n\n後日、穏やかな休日。2人は昔のドラマの再放送の話で笑い合っていた。\n\n「プロジェクトが終わっても、話は続くのね」\n\nプロジェクトとは、過去の失敗を、未来の誰かのために直していく営み。同世代の2人は、もう巻き戻らない時間を、穏やかに歩き始める。"},
+normal_end:{label:"NORMAL END",title:"ノーマルエンド ― 回った時間、残った課題",img:"kenichi",desc:"障害の応急処置は施され、AEGISはなんとかリリースに漕ぎ着けた。だが真因の一部は未解明のまま残り、健一の心にも小さな引っかかりが残る。\n\nそれでも、月曜の朝は来る。プロジェクトとは、完璧じゃなくても、人が前に進み続ける営みなのかもしれない。――まだ見ぬ手がかりと、深められなかった縁が、次のループを待っている。（チャートから場面を戻って、別の選択を試してみてください）"},
+bad_end:{label:"BAD END",title:"バッドエンド ― 終わらない月曜日",img:"kenichi",desc:"手がかりは集まらず、対策は間に合わなかった。リリースは再び失敗し、関係者の疲弊だけが残る中、意識は暗転する――。\n\n月曜、午前9時。コーヒーの香り。ループは、まだ終わらない。\n\nプロジェクトとは何か。その答えに辿り着くまで、時間は彼を放してくれない。（チャートから場面を戻って、手がかりを集め直してみてください）"}
+};
+
+/* ============ STATE ============
+   セーブは2種類に分離する：
+   ・自動セーブ(AKEY)：進行に合わせて自動で上書きされる。「つづきから」で再開。
+   ・手動セーブ(MKEY)：プレイヤーがゲーム画面の「💾 保存」を押した時だけ書き込む。
+     「はじめから」を選んでも手動セーブは上書きされない。
+   設定（声／音／音量）は SETKEY に別保存し、どちらのセーブデータにも混ぜない
+   （タイトル画面で設定を変えただけで進行が消える事故を防ぐため）。
+   SKEY は旧バージョンの単一セーブキー。既存プレイヤーの進行を引き継ぐため読み取りのみ残す。 */
+var AKEY="tokake_engineer_autosave_v2";
+var MKEY="tokake_engineer_manualsave_v1";
+var SETKEY="tokake_engineer_settings_v1";
+var SKEY="tokake_engineer_save_v1";
+function defaultState(){return {scene:"prologue",idx:0,aff:{haruna:0,reina:0,saori:0,misaki:0,masami:0},clues:[],visited:[],backlog:[],voice:false,sound:true,vol:0.6,skip:false,ending:null};}
+var state=defaultState();
+function writeSave(key){try{localStorage.setItem(key,JSON.stringify(state));}catch(e){}}
+function save(){writeSave(AKEY);} /* 自動セーブ（従来の save() 呼び出しはすべてこちら） */
+function saveManual(){writeSave(MKEY);refreshContinue();toast("💾 手動セーブしました");}
+function parseSave(raw){try{var o=JSON.parse(raw);if(o&&o.scene&&SCENES[o.scene]){/* Merge over defaults so saves from older versions (missing newer fields) still load safely */
+var base=defaultState();
+for(var k in o)base[k]=o[k];
+if(!base.aff||typeof base.aff!=="object")base.aff={haruna:0,reina:0,saori:0,misaki:0,masami:0};
+["haruna","reina","saori","misaki","masami"].forEach(function(h){if(typeof base.aff[h]!=="number")base.aff[h]=0;});
+if(!Array.isArray(base.clues))base.clues=[];
+if(!Array.isArray(base.visited))base.visited=[];
+if(!Array.isArray(base.backlog))base.backlog=[];
+if(typeof base.idx!=="number"||base.idx<0)base.idx=0;
+return base;}}catch(e){}return null;}
+function readSave(key){try{var d=localStorage.getItem(key);if(d)return parseSave(d);}catch(e){}return null;}
+function load(){return readSave(AKEY)||readSave(SKEY);} /* 自動セーブ（旧セーブからも引き継ぎ） */
+function loadManual(){return readSave(MKEY);} /* 手動セーブ */
+/* セーブを読み込む時は、現在の設定（声／音／音量）を維持する */
+function applyLoaded(s){var v=state.voice,sd=state.sound,vl=state.vol;state=s;state.voice=v;state.sound=sd;state.vol=vl;state.skip=false;}
+function saveSettings(){try{localStorage.setItem(SETKEY,JSON.stringify({voice:!!state.voice,sound:!!state.sound,vol:bgmVolume()}));}catch(e){}}
+function loadSettings(){try{var d=localStorage.getItem(SETKEY);if(d){var o=JSON.parse(d);if(o){if(typeof o.voice==="boolean")state.voice=o.voice;if(typeof o.sound==="boolean")state.sound=o.sound;if(typeof o.vol==="number"&&o.vol>=0&&o.vol<=1)state.vol=o.vol;return;}}
+/* 設定の専用保存が無い場合は、旧セーブに含まれていた設定を引き継ぐ */
+var old=readSave(SKEY);if(old){state.voice=!!old.voice;state.sound=old.sound!==false;if(typeof old.vol==="number"&&old.vol>=0&&old.vol<=1)state.vol=old.vol;}}catch(e){}}
+loadSettings();
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(function(){t.style.display="none";},2200);}
+
+/* ============ AUDIO ============ */
+var AC=null,bgmTimer=null,bgmNodes=[];
+function ensureAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();}
+function blip(f){if(!state.sound||!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f||660;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.13);}
+/* ============ BGM：4曲をシーンの内容に応じて切り替えてループ再生 ============
+   title   … タイトル画面／エンディング画面（穏やか）: after_the_morning_rain
+   work    … 通常の勤務・日常シーン（カフェ風）: before_the_first_bell
+   heroine … ヒロインとの会話・好感度アップ時: the_desk_by_the_window
+   trouble … 障害・トラブル・危機的状況: from_morning_tea_to_midnight
+   読み込み先は複数候補を順に試す：公開版の assets/bgm_*.mp3 に加え、
+   PCにコピーしたときに元の曲名のまま・HTMLと同じフォルダに置かれた
+   ファイルも自動で探して再生できるようにするため。 */
+var BGM_SRC={
+title:["assets/bgm_title.mp3","bgm_title.mp3","assets/after_the_morning_rain.mp3","after_the_morning_rain.mp3"],
+work:["assets/bgm_work.mp3","bgm_work.mp3","assets/before_the_first_bell.mp3","before_the_first_bell.mp3"],
+heroine:["assets/bgm_heroine.mp3","bgm_heroine.mp3","assets/the_desk_by_the_window.mp3","the_desk_by_the_window.mp3"],
+trouble:["assets/bgm_trouble.mp3","bgm_trouble.mp3","assets/from_morning_tea_to_midnight.mp3","from_morning_tea_to_midnight.mp3"]
+};
+/* ヒロインとの個人的な会話・好感度が上がる場面 */
+var BGM_HEROINE={haruna_help:1,reina_talk:1,saori_food:1,misaki_talk:1,masami_talk:1,ep1_saori:1,meet_saori:1,meet_masami:1,route_haruna:1,route_reina:1,route_saori:1,route_misaki:1,route_masami:1,saori_receipt:1,haruna_vending:1,reina_kyuto:1,misaki_izakaya:1,masami_break:1,haruna_preempt:1,reina_preempt:1,misaki_advice:1,masami_preempt:1,haruna_deep:1,haruna_deep2:1,reina_deep:1,reina_deep2:1,saori_deep:1,saori_deep2:1,misaki_deep:1,misaki_deep2:1,masami_deep:1,masami_deep2:1};
+/* 障害・崩壊・最終局面など、緊迫した場面 */
+var BGM_TROUBLE={prologue:1,prologue_collapse:1,loop2:1,chen_whisper:1,chen_truth:1,liam_final:1,finale:1};
+var bgmAudio={};
+var bgmPending=false;
+(function(){for(var k in BGM_SRC){(function(k){
+try{
+var list=BGM_SRC[k],i=0;
+var a=new Audio();a.loop=true;a.preload="auto";
+a.addEventListener("playing",function(){bgmPending=false;updateBgmHint();});
+/* 候補が見つからなければ次の候補（別フォルダ／元の曲名）を試す */
+a.addEventListener("error",function(){
+i++;
+if(i<list.length){a.src=list[i];a.load();if(state.sound&&bgmCategory()===k){var p=a.play();if(p&&p.catch)p.catch(function(){});}}
+});
+a.src=list[0];
+bgmAudio[k]=a;
+}catch(e){}
+})(k);}})();
+function bgmVolume(){return (typeof state.vol==="number")?state.vol:0.6;}
+function bgmCategory(){
+if(el("gameScreen").style.display!=="flex")return "title";
+if(BGM_TROUBLE[state.scene])return "trouble";
+if(BGM_HEROINE[state.scene])return "heroine";
+return "work";
+}
+function bgmIsPlaying(){var a=bgmAudio[bgmCategory()];return !!(a&&!a.paused&&!a.ended);}
+/* 音楽がまだ流れていない間だけ、タイトル画面にヒントを出す */
+function updateBgmHint(){var h=el("bgmHint");if(!h)return;h.style.display=(state.sound&&!bgmPending&&!bgmIsPlaying())?"block":"none";}
+function syncBGM(){
+var cat=bgmCategory();
+for(var k in bgmAudio){var a=bgmAudio[k];a.volume=bgmVolume();if(k!==cat&&!a.paused)a.pause();}
+var cur=bgmAudio[cat];if(!cur){updateBgmHint();return;}
+if(state.sound){if(cur.paused){bgmPending=true;var p=cur.play();if(p&&p.then)p.then(function(){bgmPending=false;updateBgmHint();},function(){bgmPending=false;updateBgmHint();});}}
+else if(!cur.paused)cur.pause();
+updateBgmHint();
+}
+function speak(who,text){if(!state.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text.replace(/（.*?）/g,""));u.lang="ja-JP";u.rate=1.02;if(who==="kenichi"){u.pitch=.6;}else if(who==="liam"){u.pitch=.85;}else if(who==="chen"){u.pitch=.45;}else if(who){u.pitch=1.25;}var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf("ja")===0){u.voice=vs[i];break;}}speechSynthesis.speak(u);}catch(e){}}
+
+/* ============ ENGINE ============ */
+var typing=null,fullText="",isTyping=false;
+function el(id){return document.getElementById(id);}
+function curScene(){return SCENES[state.scene];}
+function renderClues(){el("clueBar").textContent=state.clues.length?("🔍 集めた手がかり："+state.clues.length+"件 ― 真因に近づいている気がする"):"";}
+function showLine(){
+resetChoiceUI();
+var sc=curScene();if(!sc)return;
+syncBGM();
+if(state.visited.indexOf(state.scene)<0)state.visited.push(state.scene);
+el("dayChip").textContent=sc.day;el("loopChip").textContent=sc.loop;
+if(state.idx>=sc.lines.length){onSceneEnd();return;}
+var line=sc.lines[state.idx];
+var img=el("stageImg");
+if(img.getAttribute("src")!==IMG[line[0]]){img.classList.add("fade");setTimeout(function(){img.src=IMG[line[0]];img.alt=(NAMES[line[0]]||"場面")+"のイラスト";el("stage").style.setProperty("--stagebg","url('"+IMG[line[0]]+"')");img.classList.remove("fade");},180);}
+var who=el("who");
+if(line[1]==="sys"){who.textContent="― システム ―";who.className="system";}
+else if(line[1]){who.textContent=NAMES[line[1]];who.className=((line[1]==="kenichi"||line[1]==="liam"||line[1]==="chen")?"":"heroine");}
+else{who.textContent="";who.className="";}
+fullText=line[2];
+state.backlog.push({who:line[1]==="sys"?"システム":(line[1]?NAMES[line[1]]:""),text:line[2]});
+if(state.backlog.length>300)state.backlog.shift();
+typeText(fullText);
+speak(line[1],line[2]);
+renderClues();save();
+}
+function typeText(t){
+clearInterval(typing);isTyping=true;var i=0;el("text").textContent="";
+typing=setInterval(function(){i+=2;el("text").textContent=t.slice(0,i);if(i>=t.length){clearInterval(typing);isTyping=false;}},18);
+}
+function advance(){
+ensureAC();syncBGM();
+if(isTyping){clearInterval(typing);isTyping=false;el("text").textContent=fullText;return;}
+blip(660);
+state.idx++;showLine();
+}
+function onSceneEnd(){
+var sc=curScene();
+if(sc.clue&&state.clues.indexOf(sc.clue)<0){state.clues.push(sc.clue);toast("🔍 手がかりを記録した");}
+if(sc.affb){state.aff[sc.affb]+=2;}
+if(sc.judge){resolveEnding();return;}
+if(sc.choices){showChoices(sc.choices);save();return;}
+if(sc.next){state.scene=sc.next;state.idx=0;showLine();}
+}
+function resetChoiceUI(){
+var box=el("choices");
+box.style.display="none";
+box.style.visibility="";
+box.style.padding="";
+el("stage").style.flexBasis="";
+el("gameScreen").classList.remove("choosing");
+el("textArea").style.display="flex";
+el("clueBar").style.display="";
+el("nextMark").style.display="block";
+}
+function showChoices(choices){
+var box=el("choices");box.innerHTML="";
+box.setAttribute("data-n",String(choices.length));
+/* Choices appear as a centred overlay; the stage and text stay visible
+   behind it, and nothing is focused or pre-selected. */
+el("gameScreen").classList.add("choosing");
+box.style.display="flex";
+choices.forEach(function(c){
+var b=document.createElement("button");b.textContent=(c.short||c.label);
+b.onclick=function(ev){ev.stopPropagation();ensureAC();blip(880);
+if(c.aff)state.aff[c.aff]+=(c.affv||1);
+resetChoiceUI();
+state.scene=c.to;state.idx=0;state.skip=false;el("btnSkip").classList.remove("on");el("btnSkip").textContent="⏩ 早送り";
+showLine();};
+box.appendChild(b);
+});
+/* Buttons keep the standard size and the stage keeps its normal height;
+   the overlay centres the group, and when the choices do not all fit it
+   scrolls (overflow-y:auto) so every choice stays reachable at full size. */
+box.scrollTop=0;
+if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+function topHeroine(){var best=null,bv=-1;for(var k in state.aff){if(state.aff[k]>bv){bv=state.aff[k];best=k;}}return{key:best,val:bv};}
+function resolveEnding(){
+var top=topHeroine();var n=state.clues.length;var endKey;
+var hasCore=state.clues.indexOf("ntp")>=0||state.clues.indexOf("nocturne")>=0;
+if(n>=4&&top.val>=3)endKey=top.key+"_end";
+else if(n>=4)endKey="true_end";
+else if(top.val>=4&&hasCore)endKey=top.key+"_end";
+else if(n<=2&&top.val<=1)endKey="bad_end";
+else endKey="normal_end";
+state.ending=endKey;save();showEnding(endKey);
+}
+function showEnding(key){
+var e=ENDINGS[key];if(!e)return;
+el("gameScreen").style.display="none";var es=el("endScreen");es.style.display="flex";syncBGM();
+el("endLabel").textContent=e.label;el("endTitle").textContent=e.title;el("endImg").src=IMG[e.img];el("endDesc").textContent=e.desc;
+if("speechSynthesis" in window)speechSynthesis.cancel();
+window.scrollTo(0,0);
+}
+function startGame(fresh){
+if(fresh){state={scene:"prologue",idx:0,aff:{haruna:0,reina:0,saori:0,misaki:0,masami:0},clues:[],visited:[],backlog:[],voice:state.voice,sound:state.sound,vol:bgmVolume(),skip:false,ending:null};}
+el("titleScreen").style.display="none";el("endScreen").style.display="none";el("gameScreen").style.display="flex";
+syncToggles();syncBGM();
+if(state.ending){showEnding(state.ending);return;}
+showLine();
+}
+function syncToggles(){
+el("btnVoice").textContent=state.voice?"🔊 声 ON":"🔇 声 OFF";el("btnVoice").classList.toggle("on",!!state.voice);
+el("btnSound").textContent=state.sound?"🎵 音 ON":"🔕 音 OFF";el("btnSound").classList.toggle("on",!!state.sound);
+var vt=el("btnVoiceT"),st=el("btnSoundT");
+if(vt){vt.textContent=state.voice?"🔊 声 ON":"🔇 声 OFF";vt.classList.toggle("on",!!state.voice);}
+if(st){st.textContent=state.sound?"🎵 音 ON":"🔕 音 OFF";st.classList.toggle("on",!!state.sound);}
+var vr=el("volRange");if(vr){var vv=Math.round(bgmVolume()*100);vr.value=vv;el("volVal").textContent=vv+"%";}
+}
+/* Flowchart */
+function renderChart(){
+var box=el("chartList");box.innerHTML="";var lastGroup="";
+FLOW.forEach(function(id){
+var sc=SCENES[id];if(sc.group!==lastGroup){lastGroup=sc.group;var g=document.createElement("div");g.className="flowGroup";g.textContent="―― "+lastGroup+" ――";box.appendChild(g);}
+var seen=state.visited.indexOf(id)>=0;var b=document.createElement("button");b.className="flowNode"+(seen?"":" locked")+(state.scene===id?" current":"");
+b.innerHTML=seen?("● "+sc.title+"<small>"+sc.day+" / "+sc.loop+(state.scene===id?" ・ 現在地":" ・ タップで戻る")+"</small>"):"？？？<small>未到達の場面</small>";
+if(seen)b.onclick=function(){closeModal("chartModal");el("endScreen").style.display="none";el("titleScreen").style.display="none";el("gameScreen").style.display="flex";state.ending=null;state.scene=id;state.idx=0;state.skip=false;el("btnSkip").classList.remove("on");syncBGM();showLine();};
+box.appendChild(b);
+});
+var g2=document.createElement("div");g2.className="flowGroup";g2.textContent="―― エンディング ――";box.appendChild(g2);
+for(var k in ENDINGS){var e=ENDINGS[k];var seenE=(state.ending===k);var d=document.createElement("div");d.className="flowNode"+(seenE?"":" locked");d.innerHTML=seenE?("★ "+e.title):"？？？<small>未到達のエンディング</small>";box.appendChild(d);}
+}
+function renderLog(){
+var box=el("logList");box.innerHTML=state.backlog.length?"":"<p class='smallNote'>まだ記録がありません。</p>";
+state.backlog.slice(-80).forEach(function(h){var d=document.createElement("div");d.className="logItem";d.innerHTML="<b></b><span></span>";d.querySelector("b").textContent=h.who;d.querySelector("span").textContent=h.text;box.appendChild(d);});
+box.scrollTop=box.scrollHeight;
+}
+function closeModal(id){el(id).classList.remove("open");}
+function openModal(id){el(id).classList.add("open");}
+
+/* Skip loop */
+setInterval(function(){if(state.skip&&el("gameScreen").style.display==="flex"&&el("choices").style.display!=="flex"){if(isTyping){clearInterval(typing);isTyping=false;el("text").textContent=fullText;}else{state.idx++;showLine();}}},420);
+
+/* ============ EVENTS ============ */
+/* 開いた直後にも再生を試みる（自動再生を許可する環境ではそのまま流れ始める）。
+   ブラウザがユーザー操作前の自動再生をブロックした場合は、最初の
+   タップ／クリック／キー操作のたびに再生開始を試み直すので、
+   どこかを一度触ればタイトル画面でも曲が流れ始める。 */
+document.addEventListener("pointerdown",function(){ensureAC();syncBGM();});
+document.addEventListener("click",function(){ensureAC();syncBGM();});
+document.addEventListener("touchstart",function(){ensureAC();syncBGM();},{passive:true});
+document.addEventListener("keydown",function(){ensureAC();syncBGM();});
+el("textArea").addEventListener("click",function(){if(!state.skip)advance();});
+el("btnStart").onclick=function(){ensureAC();var s=load();if(s&&(s.ending||s.scene!=="prologue"||s.idx>0||(s.clues&&s.clues.length>0))){openModal("newModal");}else{startGame(true);}};
+el("btnNewConfirm").onclick=function(){closeModal("newModal");ensureAC();startGame(true);};
+el("btnContinue").onclick=function(){var s=load();if(s){applyLoaded(s);}ensureAC();startGame(false);};
+el("btnLoadManual").onclick=function(){var s=loadManual();if(s){applyLoaded(s);}ensureAC();startGame(false);};
+el("btnSaveManual").onclick=function(ev){ev.stopPropagation();saveManual();};
+el("btnStory").onclick=function(){openModal("storyModal");};
+el("btnHow").onclick=function(){syncToggles();openModal("howModal");};
+el("btnChars").onclick=function(){openModal("charModal");};
+function selectChar(card){
+document.querySelectorAll(".charCard").forEach(function(c){c.classList.toggle("selected",c===card);});
+var img=el("charDetailImg");img.src=card.getAttribute("data-img");img.alt=card.getAttribute("data-name");
+el("charDetailName").textContent=card.getAttribute("data-name");
+el("charDetailRole").textContent=card.getAttribute("data-role");
+el("charDetailDesc").textContent=card.getAttribute("data-desc");
+var sheet=el("charSheet");if(sheet)sheet.scrollTop=0;
+}
+document.querySelectorAll(".charCard").forEach(function(c){c.onclick=function(){selectChar(c);};});
+el("btnVoiceT").onclick=function(ev){ev.stopPropagation();state.voice=!state.voice;if(!state.voice&&"speechSynthesis" in window)speechSynthesis.cancel();syncToggles();saveSettings();toast(state.voice?"声 ON（セリフを読み上げます）":"声 OFF");};
+el("btnSoundT").onclick=function(ev){ev.stopPropagation();state.sound=!state.sound;ensureAC();syncBGM();syncToggles();saveSettings();};
+el("btnLog").onclick=function(ev){ev.stopPropagation();renderLog();openModal("logModal");};
+el("btnChart").onclick=function(ev){ev.stopPropagation();renderChart();openModal("chartModal");};
+el("btnSkip").onclick=function(ev){ev.stopPropagation();state.skip=!state.skip;this.classList.toggle("on",state.skip);this.textContent=state.skip?"⏸ 早送り中":"⏩ 早送り";save();};
+el("btnVoice").onclick=function(ev){ev.stopPropagation();state.voice=!state.voice;if(!state.voice&&"speechSynthesis" in window)speechSynthesis.cancel();syncToggles();saveSettings();toast(state.voice?"声 ON（セリフを読み上げます）":"声 OFF");};
+el("btnSound").onclick=function(ev){ev.stopPropagation();state.sound=!state.sound;ensureAC();syncBGM();syncToggles();saveSettings();};
+var titleConfirmTimer=null,titleModalOpenedAt=0;
+el("btnTitle").onclick=function(ev){ev.stopPropagation();openModal("titleModal");titleModalOpenedAt=Date.now();var c=el("btnTitleConfirm");c.disabled=true;if(titleConfirmTimer)clearTimeout(titleConfirmTimer);titleConfirmTimer=setTimeout(function(){c.disabled=false;titleConfirmTimer=null;},1000);el("btnTitleCancel").focus();};
+el("btnTitleConfirm").onclick=function(){if(Date.now()-titleModalOpenedAt<1000)return;closeModal("titleModal");state.skip=false;save();el("gameScreen").style.display="none";el("endScreen").style.display="none";el("titleScreen").style.display="flex";syncBGM();refreshContinue();};
+el("btnEndTitle").onclick=function(){el("endScreen").style.display="none";el("titleScreen").style.display="flex";syncBGM();refreshContinue();};
+el("btnEndChart").onclick=function(){renderChart();openModal("chartModal");};
+el("volRange").addEventListener("input",function(){state.vol=this.value/100;el("volVal").textContent=this.value+"%";for(var k in bgmAudio)bgmAudio[k].volume=state.vol;saveSettings();});
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){closeModal(b.getAttribute("data-close"));};});
+document.querySelectorAll(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("open");});});
+function refreshContinue(){var s=load();el("btnContinue").disabled=!(s&&s.scene);var m=loadManual();el("btnLoadManual").disabled=!(m&&m.scene);}
+refreshContinue();syncToggles();syncBGM();updateBgmHint();
+if("speechSynthesis" in window){speechSynthesis.getVoices();}
+</script>
+</body>
+</html>
